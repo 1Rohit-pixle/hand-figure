@@ -3,72 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hand Figure</title>
-<meta name="description" content="Control a glowing 3D shape with your hands, live from your webcam. Raise fingers to change the shape; use your other hand to resize and spin it.">
+<title>Rohit Verse · Holo Hands</title>
+<meta name="description" content="Welcome to Rohit Verse: grab, turn, stretch and explode 3D holograms with your bare hands, live from your webcam. Designed by Rohit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#04060b;--ink:#e9f1ff;--dim:#9aa8c2;--a:#7cf8ff;--b:#ff6bd6}
+:root{--bg:#02060c;--ink:#e6f7ff;--dim:#8fb3c7;--c:#58e6ff;--hi:#ffffff}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-video,canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-video{object-fit:cover;filter:brightness(.5) saturate(.8)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none}
+video,canvas,.fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+video{object-fit:cover;filter:brightness(.42) saturate(.45) contrast(1.15)}
 video.mirror{transform:scaleX(-1)}
-button{font:inherit;color:inherit;cursor:pointer;border:0}
-button:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:3px}
-a{color:var(--a)}
-#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(120% 90% at 50% 30%,rgba(10,22,40,.75),rgba(4,6,11,.96));overflow:auto;transition:opacity .4s}
+.fx{pointer-events:none}
+#tint{background:rgba(8,60,110,.32);mix-blend-mode:screen}
+#scan{background:repeating-linear-gradient(0deg,rgba(88,230,255,.035) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.65))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+a{color:var(--c)}
+#rail{position:fixed;z-index:4;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+#rail button{min-width:132px;min-height:58px;padding:0 18px;text-align:left;font:600 17px/1 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c);background:rgba(4,22,36,.55);border:1px solid rgba(88,230,255,.35);border-radius:4px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:background .15s,color .15s,transform .15s}
+#rail button.on{color:#02060c;background:var(--c)}
+#rail button.hot{background:rgba(88,230,255,.28);color:#fff;transform:translateX(6px)}
+#rail button.on.hot{background:#b9f6ff;color:#02060c}
+#rail hr{border:0;border-top:1px solid rgba(88,230,255,.25);margin:4px 0;width:100%}
+#top{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#status{font:600 14px/1.3 Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c);text-shadow:0 0 10px rgba(88,230,255,.6)}
+#status span{color:var(--dim)}
+#tools{display:flex;gap:8px;pointer-events:auto}
+#tools button{min-width:44px;height:44px;padding:0 14px;border:1px solid rgba(88,230,255,.35);background:rgba(4,22,36,.6);border-radius:4px;font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+#hint{position:fixed;z-index:3;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:600 16px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--c);text-shadow:0 0 12px rgba(88,230,255,.7);pointer-events:none;transition:opacity .3s;padding:0 16px}
+#start{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(110% 80% at 50% 30%,rgba(6,38,60,.82),rgba(2,6,12,.97));overflow:auto;transition:opacity .4s;touch-action:auto}
 #start.hide{opacity:0;pointer-events:none}
-.card{width:min(560px,100%);display:grid;gap:18px}
-h1{margin:0;font-size:clamp(36px,8vw,56px);line-height:1.02;letter-spacing:-.02em;font-weight:700}
-h1 span{color:var(--a)}
+.card{width:min(620px,100%);display:grid;gap:18px}
+.kick{margin:0;font:600 15px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+h1{margin:0;font:700 clamp(40px,9vw,68px)/.95 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.01em;text-transform:uppercase}
 .lead{margin:0;color:var(--dim);font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
-.btn{min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;background:var(--a);color:#04060b}
-.btn:hover{filter:brightness(1.1)}
-.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
-.btn:disabled{opacity:.55;cursor:progress}
-.guide{display:grid;gap:8px;margin:0;padding:16px;list-style:none;border:1px solid rgba(124,248,255,.18);border-radius:14px;background:rgba(124,248,255,.04);font-size:15px}
-.guide b{color:var(--a);font-weight:500}
-.guide li:nth-child(n+3) b{color:var(--b)}
+.btn{min-height:50px;padding:0 24px;font:700 17px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--c);color:#02060c;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn:hover{background:#b9f6ff}
+.btn.ghost{background:rgba(88,230,255,.12);color:var(--c);box-shadow:inset 0 0 0 1px rgba(88,230,255,.4)}
+.btn:disabled{opacity:.6;cursor:progress}
+.guide{display:grid;gap:9px;margin:0;padding:16px 18px;list-style:none;border:1px solid rgba(88,230,255,.22);background:rgba(88,230,255,.05);font-size:15px}
+.guide b{color:var(--c);font-weight:500}
 .small{font-size:13px;color:var(--dim);margin:0}
 #err{color:#ffb4b4;min-height:1.5em;margin:0}
-#hud{position:fixed;z-index:3;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000}
-#hud b{color:var(--ink);font-weight:500}
-#tools{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
-#tools button{min-width:44px;height:44px;padding:0 14px;border-radius:12px;background:rgba(4,6,11,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px}
-#hint{position:fixed;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;font-size:20px;text-shadow:0 2px 14px #000;transition:opacity .4s;text-align:center;padding:24px}
+#sig{position:fixed;z-index:4;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font:600 13px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(143,179,199,.9);pointer-events:none}
+#sig b{color:var(--c);font-weight:700}
+#welcome{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s}
+#welcome.show{opacity:1}
+#welcome p{margin:0;font:600 clamp(16px,2.4vw,22px) Rajdhani,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--dim)}
+#welcome h2{margin:.1em 0 0;font:700 clamp(48px,11vw,120px)/.9 Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 24px rgba(88,230,255,.8),0 0 60px rgba(88,230,255,.4)}
+.byline{margin:0;font:600 14px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.byline b{color:var(--c)}
 [hidden]{display:none!important}
+@media (max-width:700px){
+  #rail{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}
+  #rail button{min-width:0;min-height:46px;padding:0 12px;font-size:15px}
+  #rail hr{display:none}
+  #hint{bottom:auto;top:84px}
+  #sig{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 26px);right:auto;left:max(14px,env(safe-area-inset-left));letter-spacing:.18em}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <video id="cam" class="mirror" autoplay playsinline muted></video>
-<canvas id="bones"></canvas>
+<div id="tint" class="fx"></div>
 <canvas id="gl"></canvas>
-<div id="hint" style="opacity:0">Show your hand to the camera</div>
-<div id="hud"></div>
-<div id="tools" hidden>
-  <button id="flip" type="button" aria-label="Switch between front and back camera">Flip camera</button>
-  <button id="help" type="button" aria-label="Show controls">?</button>
+<canvas id="hud"></canvas>
+<div id="scan" class="fx"></div>
+
+<div id="top" hidden>
+  <div id="status">Rohit Verse <span>· standby</span></div>
+  <div id="tools">
+    <button id="flip" type="button" aria-label="Switch between front and back camera">Flip</button>
+    <button id="help" type="button" aria-label="Show controls">?</button>
+  </div>
 </div>
+<nav id="rail" aria-label="Hologram controls" hidden>
+  <button type="button" data-model="0" class="on">Core</button>
+  <button type="button" data-model="1">Engine</button>
+  <button type="button" data-model="2">Globe</button>
+  <button type="button" data-model="3">Knot</button>
+  <hr>
+  <button type="button" id="bx">Explode</button>
+  <button type="button" id="br">Reset</button>
+</nav>
+<div id="hint" style="opacity:0"></div>
+<div id="sig" hidden>Designed by <b>Rohit</b></div>
+<div id="welcome" aria-hidden="true"><div><p>Welcome to</p><h2>Rohit Verse</h2></div></div>
 
 <section id="start" aria-labelledby="t">
   <div class="card">
-    <h1 id="t">Move a 3D shape <span>with your hands</span></h1>
-    <p class="lead">Show your hand to the camera and a glowing shape floats above it. Raise fingers to change the shape. Use your other hand to resize and spin it.</p>
+    <p class="kick">Welcome to Rohit Verse</p>
+    <h1 id="t">Grab holograms with your bare hands</h1>
+    <p class="lead">Pinch a floating 3D model to pick it up. It follows your hand as you move and turn it. Use both hands to stretch it, or pull it apart into its parts.</p>
     <div class="row">
       <button class="btn" id="go" type="button">Start camera</button>
       <button class="btn ghost" id="demo" type="button">Watch demo</button>
     </div>
     <p id="err" role="status"></p>
     <ul class="guide">
-      <li><b>First hand</b> — the shape follows it.</li>
-      <li><b>Fingers up</b> — fist: orbit · 1: tetrahedron · 2: cube · 3: octahedron · 4: dodecahedron · 5: icosahedron</li>
-      <li><b>Second hand: pinch</b> to shrink, spread thumb and index to grow</li>
-      <li><b>Second hand: flick</b> your index finger to spin, twist your wrist to roll</li>
+      <li><b>Grab</b> — pinch thumb and index on the hologram, then move and turn your hand.</li>
+      <li><b>Push / pull</b> — while holding, move your hand toward the camera to bring it closer.</li>
+      <li><b>Stretch and twist</b> — pinch with both hands and pull apart or rotate.</li>
+      <li><b>Explode</b> — open both palms together, then sweep them apart fast. Bring them back to rebuild.</li>
+      <li><b>Spin / throw</b> — flick an open hand past it to spin it. Throw it off screen to clear it.</li>
+      <li><b>Buttons</b> — point the ring at a button on the left and pinch to press it.</li>
     </ul>
-    <p class="small">Hand tracking runs in your browser. Your video is never uploaded. Works best in Chrome with good light.</p>
+    <p class="small">Best accuracy: good light, hands 40–70 cm from the camera, palms facing it. Hand tracking runs in your browser; your video is never uploaded. No camera? Drag to turn, scroll to zoom, double-click to explode.</p>
+    <p class="byline">Designed by <b>Rohit</b></p>
     <p class="small">Idea from <a href="https://github.com/Ramazanm1nd3R/hands-detect-figer-motion" target="_blank" rel="noopener">hands-detect-figer-motion</a> by Ramazanm1nd3R.</p>
   </div>
 </section>
@@ -90,51 +134,133 @@ const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
 const $ = (id) => document.getElementById(id);
-const video = $('cam'), bones = $('bones'), glc = $('gl'), hud = $('hud'), hint = $('hint');
-const bx = bones.getContext('2d');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const map = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const d2 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const d3 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const smooth = (t) => t * t * (3 - 2 * t);
 
-// ---------- 3D scene ----------
-const renderer = new THREE.WebGLRenderer({ canvas: glc, alpha: true, antialias: true });
+// One Euro filter (Casiez et al.): strong smoothing when still, low lag when moving fast.
+class OneEuro {
+  constructor(minCut = 1.2, beta = 0.012, dCut = 1) { this.mc = minCut; this.b = beta; this.dc = dCut; this.x = null; this.dx = 0; }
+  static a(cut, dt) { const r = 2 * Math.PI * cut * dt; return r / (r + 1); }
+  f(v, dt) {
+    if (this.x === null) { this.x = v; return v; }
+    this.dx += OneEuro.a(this.dc, dt) * ((v - this.x) / dt - this.dx);
+    this.x += OneEuro.a(this.mc + this.b * Math.abs(this.dx), dt) * (v - this.x);
+    return this.x;
+  }
+}
+
+// ================= 3D scene =================
+const video = $('cam'), hud = $('hud'), hx = hud.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), alpha: true, antialias: true });
 renderer.setClearColor(0, 0);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 40000);
 let vw = innerWidth, vh = innerHeight, dpr = 1;
+const lineMats = [];
+const GLOW = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 
-function ringsGeo() {
-  const out = [], N = 72;
-  const at = (ax, t) => { const c = Math.cos(t), s = Math.sin(t); return ax === 0 ? [c, s, 0] : ax === 1 ? [c, 0, s] : [0, c, s]; };
-  for (let ax = 0; ax < 3; ax++) for (let i = 0; i < N; i++) out.push(...at(ax, i / N * Math.PI * 2), ...at(ax, (i + 1) / N * Math.PI * 2));
+const VS = `varying vec3 vN; varying vec3 vV;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`;
+const FS = `uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV;
+void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.); gl_FragColor = vec4(c * (0.05 + f * 0.75) * o, 1.); }`;
+
+function lines(pos, color, w = 1.7) {
+  const g = new LineSegmentsGeometry().setPositions(pos);
+  const core = new LineMaterial({ color, linewidth: w, ...GLOW });
+  const halo = new LineMaterial({ color, linewidth: w * 5, ...GLOW });
+  core.userData.k = 1; halo.userData.k = 0.13;
+  lineMats.push(core, halo);
+  const grp = new THREE.Group();
+  for (const m of [halo, core]) { const l = new LineSegments2(g, m); l.frustumCulled = false; grp.add(l); }
+  return grp;
+}
+function fill(geo, color) {
+  const m = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(color) }, o: { value: 1 } }, vertexShader: VS, fragmentShader: FS, ...GLOW, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; return mesh;
+}
+const edgesPos = (g, th = 1) => Array.from(new THREE.EdgesGeometry(g, th).attributes.position.array);
+const wirePos = (g) => Array.from(new THREE.WireframeGeometry(g).attributes.position.array);
+function circle(r, n = 64, plane = 'xz', off = 0) {
+  const out = [], p = (t) => { const c = r * Math.cos(t), s = r * Math.sin(t); return plane === 'xz' ? [c, off, s] : plane === 'xy' ? [c, s, off] : [off, c, s]; };
+  for (let i = 0; i < n; i++) out.push(...p(i / n * Math.PI * 2), ...p((i + 1) / n * Math.PI * 2));
   return out;
 }
-const edges = (g) => Array.from(new THREE.EdgesGeometry(g, 1).attributes.position.array);
-const SHAPES = [
-  { name: 'Orbit', color: '#7cf8ff', pos: ringsGeo() },
-  { name: 'Tetrahedron', color: '#ff6bd6', pos: edges(new THREE.TetrahedronGeometry(1.2)) },
-  { name: 'Cube', color: '#ffe46b', pos: edges(new THREE.BoxGeometry(1.35, 1.35, 1.35)) },
-  { name: 'Octahedron', color: '#7dffb2', pos: edges(new THREE.OctahedronGeometry(1.2)) },
-  { name: 'Dodecahedron', color: '#a99bff', pos: edges(new THREE.DodecahedronGeometry(1.1)) },
-  { name: 'Icosahedron', color: '#ff9e5e', pos: edges(new THREE.IcosahedronGeometry(1.15)) },
-];
-const mats = [];
+const C = '#58e6ff', W = '#b9f6ff';
+function part({ pos, geo, dir = [0, 0, 0], grow = 0, color = C, spin = 0, axis = 'y', at = [0, 0, 0] }) {
+  const g = new THREE.Group();
+  if (pos) g.add(lines(pos, color));
+  if (geo) g.add(fill(geo, color));
+  g.position.set(...at);
+  g.userData = { base: V(...at), dir: V(...dir), grow, spin, axis };
+  return g;
+}
+
+function buildCore() {
+  const m = new THREE.Group();
+  m.add(part({ pos: edgesPos(new THREE.IcosahedronGeometry(0.34)), geo: new THREE.IcosahedronGeometry(0.34), color: W }));
+  m.add(part({ pos: circle(0.6, 80, 'xy'), dir: [0, 0, 0.75], spin: 0.7, axis: 'z' }));
+  m.add(part({ pos: circle(0.6, 80, 'xz'), dir: [0, 0.75, 0], spin: -0.5, axis: 'y' }));
+  m.add(part({ pos: circle(0.6, 80, 'yz'), dir: [0.75, 0, 0], spin: 0.45, axis: 'x' }));
+  m.add(part({ pos: edgesPos(new THREE.DodecahedronGeometry(1)), grow: 0.5 }));
+  for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+    m.add(part({ pos: edgesPos(new THREE.OctahedronGeometry(0.08)), geo: new THREE.OctahedronGeometry(0.08), color: W, at: d.map((v) => v * 0.8), dir: d.map((v) => v * 0.9) }));
+  }
+  return m;
+}
+function buildEngine() {
+  const m = new THREE.Group();
+  [-0.64, -0.32, 0, 0.32, 0.64].forEach((y, i) => {
+    const pos = [...circle(0.78, 72, 'xz'), ...circle(0.4, 48, 'xz')], N = i % 2 ? 10 : 14;
+    for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pos.push(0.4 * Math.cos(a), 0, 0.4 * Math.sin(a), 0.78 * Math.cos(a + 0.3), 0, 0.78 * Math.sin(a + 0.3)); }
+    m.add(part({ pos, geo: new THREE.CylinderGeometry(0.78, 0.78, 0.03, 48, 1, true), at: [0, y, 0], dir: [0, y * 1.9, 0], spin: i % 2 ? 1.3 : -1.3 }));
+  });
+  m.add(part({ pos: edgesPos(new THREE.CylinderGeometry(0.12, 0.12, 1.7, 12)), geo: new THREE.CylinderGeometry(0.12, 0.12, 1.7, 16), color: W }));
+  const hp = [...circle(0.95, 72, 'xz', 0.8), ...circle(0.95, 72, 'xz', -0.8)];
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; hp.push(0.95 * Math.cos(a), 0.8, 0.95 * Math.sin(a), 0.95 * Math.cos(a), -0.8, 0.95 * Math.sin(a)); }
+  m.add(part({ pos: hp, grow: 0.4 }));
+  return m;
+}
+function buildGlobe() {
+  const m = new THREE.Group(), R = 0.85;
+  const hemi = (s) => {
+    const pos = [];
+    for (let j = 1; j <= 3; j++) { const lat = s * j / 4 * Math.PI / 2; pos.push(...circle(R * Math.cos(lat), 64, 'xz', R * Math.sin(lat))); }
+    for (let k = 0; k < 12; k++) {
+      const lo = k / 12 * Math.PI * 2, p = (a) => [R * Math.cos(a) * Math.cos(lo), s * R * Math.sin(a), R * Math.cos(a) * Math.sin(lo)];
+      for (let q = 0; q < 8; q++) pos.push(...p(q / 8 * Math.PI / 2), ...p((q + 1) / 8 * Math.PI / 2));
+    }
+    return pos;
+  };
+  m.add(part({ pos: hemi(1), geo: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), dir: [0, 0.6, 0] }));
+  m.add(part({ pos: hemi(-1), geo: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), dir: [0, -0.6, 0] }));
+  m.add(part({ pos: circle(R, 96, 'xz'), color: W }));
+  m.add(part({ pos: edgesPos(new THREE.IcosahedronGeometry(0.24, 1)), geo: new THREE.IcosahedronGeometry(0.24, 1), color: W }));
+  const ring = part({ pos: circle(1.3, 110, 'xz'), grow: 0.3, spin: 0.5 });
+  ring.rotation.set(0.45, 0, 0.2);
+  m.add(ring);
+  return m;
+}
+function buildKnot() {
+  const m = new THREE.Group();
+  m.add(part({ pos: wirePos(new THREE.TorusKnotGeometry(0.55, 0.15, 90, 6, 2, 3)), geo: new THREE.TorusKnotGeometry(0.55, 0.15, 160, 12, 2, 3), grow: 0.3 }));
+  return m;
+}
+const MODELS = [['Core', buildCore], ['Engine', buildEngine], ['Globe', buildGlobe], ['Knot', buildKnot]].map(([name, b]) => {
+  const obj = b(); obj.visible = false; obj.userData.name = name;
+  obj.userData.mats = []; obj.userData.fills = [];
+  obj.traverse((o) => { if (o.material?.isLineMaterial) obj.userData.mats.push(o.material); else if (o.material?.uniforms?.o) obj.userData.fills.push(o.material); });
+  return obj;
+});
 const holder = new THREE.Group();
 scene.add(holder);
-for (const s of SHAPES) {
-  const geo = new LineSegmentsGeometry().setPositions(s.pos);
-  const core = new LineMaterial({ color: s.color, linewidth: 2.2, transparent: true, depthWrite: false });
-  const halo = new LineMaterial({ color: s.color, linewidth: 10, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-  mats.push(core, halo);
-  s.group = new THREE.Group();
-  const h = new LineSegments2(geo, halo), c = new LineSegments2(geo, core);
-  h.frustumCulled = c.frustumCulled = false;
-  s.group.add(h, c);
-  s.core = core; s.halo = halo; s.w = 0;
-  holder.add(s.group);
-}
+MODELS.forEach((m) => holder.add(m));
+
+const grid = new THREE.GridHelper(1, 40, 0x58e6ff, 0x58e6ff);
+grid.material.transparent = true; grid.material.opacity = 0.12; grid.material.depthWrite = false;
+scene.add(grid);
 
 function resize() {
   vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
@@ -142,264 +268,413 @@ function resize() {
   camera.aspect = vw / vh;
   camera.position.set(0, 0, (vh / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   camera.updateProjectionMatrix();
-  for (const m of mats) m.resolution.set(vw, vh);
-  bones.width = vw * dpr; bones.height = vh * dpr; bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const m of lineMats) m.resolution.set(vw, vh);
+  hud.width = vw * dpr; hud.height = vh * dpr; hx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  grid.scale.setScalar(Math.max(vw, vh) * 3); grid.position.set(0, -vh * 0.42, -vh * 0.6);
 }
 addEventListener('resize', resize);
 resize();
 
-// ---------- figure physics ----------
-const F = {
-  x: vw / 2, y: vh / 2, vx: 0, vy: 0, r: 80, vis: 0,
-  scale: 1, scaleT: 1, scaleV: 0, pop: 1, popV: 0, shape: 0,
-  omega: new THREE.Vector3(), q: new THREE.Quaternion(), spin: 0,
-};
-const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.45, 0, 0.12));
-const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0), bank = new THREE.Quaternion(), idle = new THREE.Quaternion();
+// ================= hologram state =================
+const BASE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, -0.5, 0.1));
+const O = { x: vw / 2, y: vh * 0.47, s: 1, q: BASE_Q.clone(), vx: 0, vy: 0, w: V(0, 0.35, 0), wHold: V(), ex: 0, exT: 0, model: 0, alpha: 0, gone: false, goneT: 0, mode: 'free', gkey: '', ref: null, spread: [], exAt: 0 };
+const R0 = () => Math.min(vw, vh) * 0.17;
+const rad = () => R0() * O.s;
+const qTmp = new THREE.Quaternion(), vTmp = V();
 
-function setShape(n) {
-  if (n === F.shape) return;
-  F.shape = n; F.popV += 5; F.omega.y += 4;
+function setModel(i) {
+  O.model = i; O.alpha = 0; O.ex = O.exT = 0;
+  MODELS.forEach((m, k) => (m.visible = k === i));
+  document.querySelectorAll('#rail [data-model]').forEach((b) => b.classList.toggle('on', +b.dataset.model === i));
+  $('bx').classList.remove('on');
 }
-
-function step(inp, dt, t) {
-  const L = inp.lead, T = inp.tool;
-  if (L) {
-    F.r += (L.size * 1.0 - F.r) * ease(8, dt);
-    const tx = L.x + Math.sin(t * 1.3) * L.size * 0.1;
-    const ty = L.y - L.size * 2.4 + Math.cos(t * 1.9) * L.size * 0.07;
-    if (F.vis < 0.05) { F.x = tx; F.y = ty; F.vx = F.vy = 0; F.pop = 0.2; }
-    F.vx += (160 * (tx - F.x) - 15 * F.vx) * dt;
-    F.vy += (160 * (ty - F.y) - 15 * F.vy) * dt;
-    F.vis += (1 - F.vis) * ease(7, dt);
-    setShape(L.fingers);
-  } else {
-    F.vy += 1200 * dt;
-    F.vis *= Math.exp(-3.5 * dt);
-  }
-  F.x += F.vx * dt; F.y += F.vy * dt;
-
-  if (T) {
-    F.scaleT = T.scale;
-    const r = Math.max(40, F.r * F.scale);
-    const speed = Math.hypot(T.vx, T.vy);
-    if (speed > 520 && Math.abs(T.pinchRate) < 1.5) {
-      const k = ease(10, dt);
-      F.omega.y += (T.vx / r * 0.9 - F.omega.y) * k;
-      F.omega.x += (T.vy / r * 0.9 - F.omega.x) * k;
-    }
-    if (Math.abs(T.roll) > 1.2) F.omega.z += (-T.roll * 0.9 - F.omega.z) * ease(10, dt);
-  }
-  F.scaleV += (300 * (F.scaleT - F.scale) - 22 * F.scaleV) * dt;
-  F.scale += F.scaleV * dt;
-  F.popV += (240 * (1 - F.pop) - 13 * F.popV) * dt;
-  F.pop += F.popV * dt;
-
-  F.omega.clampLength(0, 20).multiplyScalar(Math.exp(-0.8 * dt));
-  const a = F.omega.length() * dt;
-  if (a > 1e-6) F.q.premultiply(tmpQ.setFromAxisAngle(tmpV.copy(F.omega).normalize(), a)).normalize();
-  F.spin += 0.8 * dt;
+function respawn() {
+  Object.assign(O, { x: vw / 2, y: vh * 0.47, s: 1, vx: 0, vy: 0, alpha: 0, gone: false, ex: 0, exT: 0 });
+  O.q.copy(BASE_Q); O.w.set(0, 0.35, 0); $('bx').classList.remove('on');
 }
+function toggleExplode(v) { O.exT = v ?? (O.exT ? 0 : 1); $('bx').classList.toggle('on', !!O.exT); }
+setModel(0);
+document.querySelectorAll('#rail [data-model]').forEach((b) => (b.onclick = () => setModel(+b.dataset.model)));
+$('bx').onclick = () => toggleExplode();
+$('br').onclick = () => respawn();
 
-function render(dt) {
-  idle.setFromAxisAngle(Yax, F.spin);
-  bank.setFromEuler(new THREE.Euler(clamp(F.vy * 0.0004, -0.45, 0.45), 0, clamp(-F.vx * 0.0004, -0.45, 0.45)));
-  holder.position.set(F.x - vw / 2, vh / 2 - F.y, 0);
-  holder.quaternion.copy(bank).multiply(F.q).multiply(tilt).multiply(idle);
-  const speed = Math.hypot(F.vx, F.vy) / 900 + F.omega.length() / 10;
-  SHAPES.forEach((s, i) => {
-    s.w += ((i === F.shape ? 1 : 0) - s.w) * ease(9, dt);
-    const o = s.w * F.vis;
-    s.group.visible = o > 0.01;
-    s.group.scale.setScalar(Math.max(1, F.r * F.scale * F.pop * (0.55 + 0.45 * s.w)));
-    s.core.opacity = o;
-    s.halo.opacity = o * (0.22 + clamp(speed, 0, 1) * 0.2);
-  });
-  renderer.render(scene, camera);
-}
-
-// ---------- hand tracking ----------
+// ================= hands =================
+const PALM = [0, 5, 9, 13, 17], TIPS = [4, 8, 12, 16, 20];
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const PALM = [0, 5, 9, 13, 17];
-const hands = new Map();
-let leadId = null, toolId = null, landmarker = null, lastVT = -1, mirror = true, facing = 'user', stream = null;
-
-function straight(w, a, b, c, lim) {
-  const u = { x: w[b].x - w[a].x, y: w[b].y - w[a].y, z: w[b].z - w[a].z };
-  const v = { x: w[c].x - w[b].x, y: w[c].y - w[b].y, z: w[c].z - w[b].z };
-  return (u.x * v.x + u.y * v.y + u.z * v.z) / (Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z) || 1) > lim;
-}
-function countFingers(w) {
-  let n = 0;
-  for (const [m, p, d, t] of [[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]]) {
-    if (straight(w, m, p, t, 0.55) && d3(w[t], w[0]) > d3(w[p], w[0]) * 1.1) n++;
-  }
-  const palmW = d3(w[5], w[17]);
-  if (straight(w, 2, 3, 4, 0.6) && d3(w[4], w[9]) > d3(w[3], w[9]) * 1.08 && d3(w[4], w[5]) > palmW * 0.6) n++;
-  return n;
-}
+let hands = [], nextId = 1, mirror = true, facing = 'user', stream = null, landmarker = null;
+const M4 = new THREE.Matrix4(), qm = new THREE.Quaternion();
 
 function toScreen(lm) {
   const s = Math.max(vw / video.videoWidth, vh / video.videoHeight);
   const dw = video.videoWidth * s, dh = video.videoHeight * s;
-  const nx = mirror ? 1 - lm.x : lm.x;
-  return { x: (vw - dw) / 2 + nx * dw, y: (vh - dh) / 2 + lm.y * dh };
+  return { x: (vw - dw) / 2 + (mirror ? 1 - lm.x : lm.x) * dw, y: (vh - dh) / 2 + lm.y * dh };
 }
 
-function track(res, now) {
-  const used = new Set();
-  (res.landmarks || []).forEach((lm, i) => {
-    let id = (res.handedness || res.handednesses || [])[i]?.[0]?.categoryName || 'Hand';
-    if (used.has(id)) id += '2';
-    used.add(id);
-    const w = res.worldLandmarks[i];
-    const pts = lm.map(toScreen);
-    let cx = 0, cy = 0;
-    for (const k of PALM) { cx += pts[k].x / 5; cy += pts[k].y / 5; }
-    const size = Math.max(d2(pts[0], pts[9]), d2(pts[5], pts[17]) * 1.25);
-    let h = hands.get(id);
-    if (!h) { h = { x: cx, y: cy, size, fingers: countFingers(w), cand: -1, candT: 0, vx: 0, vy: 0, roll: 0, pinchRate: 0 }; hands.set(id, h); }
-    const dt = clamp((now - (h.t || now - 16)) / 1000, 1 / 120, 0.2);
-    // adaptive smoothing: calm when still, quick when moving
-    const jump = Math.hypot(cx - h.x, cy - h.y) / dt;
-    const k = ease(10 + jump / 40, dt);
-    h.x += (cx - h.x) * k; h.y += (cy - h.y) * k; h.size += (size - h.size) * ease(6, dt);
-    // finger count only switches after it has held steady for 130 ms
-    const f = countFingers(w);
-    if (f !== h.cand) { h.cand = f; h.candT = now; } else if (now - h.candT > 130) h.fingers = f;
-    // second-hand controls
-    const pinch = d3(w[4], w[8]) / (d3(w[0], w[9]) || 1);
-    const sc = map(pinch, 0.18, 0.95, 0.4, 2.8);
-    if (h.scale !== undefined) h.pinchRate += ((sc - h.scale) / dt - h.pinchRate) * 0.4;
-    h.scale = h.scale === undefined ? sc : h.scale + (sc - h.scale) * ease(12, dt);
-    const tip = pts[8];
-    if (h.tip) { h.vx += ((tip.x - h.tip.x) / dt - h.vx) * 0.5; h.vy += ((tip.y - h.tip.y) / dt - h.vy) * 0.5; }
-    h.tip = tip;
-    const ang = Math.atan2(pts[9].y - pts[0].y, pts[9].x - pts[0].x);
-    if (h.ang !== undefined) { const da = Math.atan2(Math.sin(ang - h.ang), Math.cos(ang - h.ang)); h.roll += (da / dt - h.roll) * 0.4; }
-    h.ang = ang; h.pts = pts; h.t = now; h.seen = now;
-  });
-  for (const [id, h] of hands) if (now - h.seen > 700) hands.delete(id);
-  if (!hands.has(leadId)) leadId = toolId && hands.has(toolId) ? toolId : [...hands.keys()][0] ?? null;
-  toolId = [...hands.keys()].find((id) => id !== leadId) ?? null;
-}
-
-function readCamera(now) {
-  if (landmarker && video.readyState >= 2 && video.currentTime !== lastVT) {
-    lastVT = video.currentTime;
-    track(landmarker.detectForVideo(video, now), now);
+class Hand {
+  constructor() {
+    this.id = nextId++;
+    this.f = Array.from({ length: 42 }, () => new OneEuro(1.2, 0.012, 1));
+    this.q = new THREE.Quaternion(); this.qInit = false;
+    this.pinch = false; this.pc = 0; this.grab = false; this.consumed = false;
+    this.vel = { x: 0, y: 0 }; this.cur = null; this.ratio = 1; this.open = 1; this.t = 0; this.seen = 0;
   }
-  const L = hands.get(leadId), T = hands.get(toolId);
-  const fresh = (h) => h && now - h.seen < 250;
-  return {
-    lead: fresh(L) ? L : null,
-    tool: fresh(T) && now - T.seen < 150 ? T : null,
-    draw: [L, T].filter(fresh),
-  };
+  update(lm, wl, now) {
+    const dt = this.t ? clamp((now - this.t) / 1000, 1 / 240, 0.2) : 1 / 30;
+    this.t = this.seen = now;
+    this.pts = lm.map((l, i) => { const p = toScreen(l); return { x: this.f[i * 2].f(p.x, dt), y: this.f[i * 2 + 1].f(p.y, dt) }; });
+    // world landmarks (metres) in screen-aligned axes: x right, y up, z toward viewer
+    const P = (i) => V(mirror ? -wl[i].x : wl[i].x, -wl[i].y, -wl[i].z);
+    const xA = P(5).sub(P(17)).normalize(), yT = P(9).sub(P(0)).normalize();
+    const zA = V().crossVectors(xA, yT).normalize(), yA = V().crossVectors(zA, xA);
+    qm.setFromRotationMatrix(M4.makeBasis(xA, yA, zA));
+    if (!this.qInit) { this.q.copy(qm); this.qInit = true; }
+    else this.q.slerp(qm, ease(5 + this.q.angleTo(qm) * 45, dt));
+    // pinch with hysteresis + 2-frame debounce
+    const palmLen = P(0).distanceTo(P(9)) || 1;
+    this.ratio = P(4).distanceTo(P(8)) / palmLen;
+    const want = this.pinch ? this.ratio < 0.42 : this.ratio < 0.3;
+    if (want !== this.pinch) { if (++this.pc >= 2) { this.pinch = want; this.pc = 0; if (want) this.justPinched = true; else this.justReleased = true; } } else this.pc = 0;
+    const cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
+    if (this.cur) { this.vel.x += ((cur.x - this.cur.x) / dt - this.vel.x) * 0.5; this.vel.y += ((cur.y - this.cur.y) / dt - this.vel.y) * 0.5; }
+    this.cur = cur;
+    let cx = 0, cy = 0; for (const i of PALM) { cx += this.pts[i].x / 5; cy += this.pts[i].y / 5; }
+    this.palm = { x: cx, y: cy };
+    this.size = Math.max(d2(this.pts[0], this.pts[9]), d2(this.pts[5], this.pts[17]) * 1.25);
+    const c = V(); for (const i of PALM) c.add(P(i)); c.multiplyScalar(0.2);
+    let s = 0; for (const i of TIPS) s += P(i).distanceTo(c);
+    this.open = clamp((s / 5 / palmLen - 0.7) / 0.35, 0, 1);
+  }
 }
 
-function readDemo(now) {
-  const t = now / 1000;
-  return {
-    lead: { x: vw / 2 + Math.sin(t * 0.9) * vw * 0.22, y: vh * 0.72 + Math.cos(t * 0.7) * vh * 0.06, size: Math.min(vw, vh) * 0.14, fingers: Math.floor(t / 2.2) % 6 },
-    tool: t % 10 > 5 ? { scale: 1.3 + Math.sin(t * 1.4) * 0.9, vx: Math.sin(t * 2.2) * 900, vy: 0, roll: 0, pinchRate: 0 } : null,
-    draw: [],
-  };
-}
-
-function drawBones(list) {
-  bx.clearRect(0, 0, vw, vh);
-  list.forEach((h, i) => {
-    bx.strokeStyle = bx.fillStyle = i === 0 ? 'rgba(124,248,255,.55)' : 'rgba(255,107,214,.55)';
-    bx.lineWidth = 1.2;
-    bx.beginPath();
-    for (const [a, b] of BONES) { bx.moveTo(h.pts[a].x, h.pts[a].y); bx.lineTo(h.pts[b].x, h.pts[b].y); }
-    bx.stroke();
-    for (const p of h.pts) { bx.beginPath(); bx.arc(p.x, p.y, 2.2, 0, 7); bx.fill(); }
+function onResults(res, now) {
+  const dets = (res.landmarks || []).map((lm, i) => {
+    let x = 0, y = 0; for (const k of PALM) { const p = toScreen(lm[k]); x += p.x / 5; y += p.y / 5; }
+    return { lm, wl: res.worldLandmarks[i], c: { x, y } };
   });
+  // keep identities by nearest palm, so a hand keeps its grab when the other hand moves
+  const pairs = [];
+  for (const h of hands) dets.forEach((d, i) => pairs.push([d2(h.palm, d.c), h, i]));
+  pairs.sort((a, b) => a[0] - b[0]);
+  const usedH = new Set(), usedD = new Set();
+  for (const [d, h, i] of pairs) {
+    if (usedH.has(h) || usedD.has(i) || d > Math.max(vw * 0.3, h.size * 3)) continue;
+    h.update(dets[i].lm, dets[i].wl, now); usedH.add(h); usedD.add(i);
+  }
+  dets.forEach((d, i) => { if (!usedD.has(i) && hands.length < 2) { const h = new Hand(); h.update(d.lm, d.wl, now); hands.push(h); } });
+}
+function prune(now) { hands = hands.filter((h) => now - h.seen < 300); }
+
+function detectLoop() {
+  const run = () => {
+    if (landmarker && video.readyState >= 2 && video.videoWidth) {
+      const t = performance.now();
+      try { onResults(landmarker.detectForVideo(video, t), t); } catch (e) { console.warn(e); }
+    }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(run); else setTimeout(run, 16);
+  };
+  run();
 }
 
-// ---------- start / loop ----------
-let read = null;
-function loop() {
+// ================= demo hands (scripted) =================
+// keys: [time, x, y, pinch, roll°, visible, open]; x/y as fractions of the screen, or 'obj' / 'btn'
+const DEMO_A = [
+  [0, .82, 1.05, 0, 0, 1, 1], [1.2, .53, .51, 0, 0, 1, 1], [1.45, .53, .51, 1, 0, 1, 0],
+  [2.9, .30, .42, 1, 40, 1, 0], [3.1, .30, .42, 0, 40, 1, 1], [3.6, .30, .42, 0, 0, 1, 1], [3.8, .30, .42, 1, 0, 1, 0],
+  [4.6, .34, .44, 1, 0, 1, 0], [6.0, .24, .38, 1, 0, 1, 0], [6.2, .24, .38, 0, 0, 1, 1],
+  [6.8, .44, .52, 0, 0, 1, 1], [7.3, .13, .52, 0, 0, 1, 1], [9.0, .13, .52, 0, 0, 1, 1], [9.6, .44, .52, 0, 0, 1, 1],
+  [10.6, 'btn', 'btn', 0, 0, 1, 1], [10.9, 'btn', 'btn', 1, 0, 1, 0], [11.1, 'btn', 'btn', 0, 0, 1, 1],
+  [12.2, 'obj', 'obj', 0, 0, 1, 1], [12.45, 'obj', 'obj', 1, 0, 1, 0, 'lin'], [12.75, .95, .30, 0, 0, 1, 1, 'lin'], [13.1, 1.3, .22, 0, 0, 1, 1],
+  [13.8, 1.1, 1.1, 0, 0, 0, 1], [15.5, .82, 1.05, 0, 0, 0, 1],
+];
+const DEMO_B = [
+  [0, .9, 1.1, 0, 0, 0, 1], [3.6, .88, .78, 0, 0, 1, 1], [4.4, .64, .52, 0, 0, 1, 1], [4.6, .64, .52, 1, 0, 1, 0],
+  [6.0, .76, .62, 1, 0, 1, 0], [6.2, .76, .62, 0, 0, 1, 1], [6.8, .56, .52, 0, 0, 1, 1], [7.3, .87, .52, 0, 0, 1, 1],
+  [9.0, .87, .52, 0, 0, 1, 1], [9.6, .56, .52, 0, 0, 1, 1], [10.3, .95, 1.1, 0, 0, 0, 1], [15.5, .9, 1.1, 0, 0, 0, 1],
+];
+const DEMO_LEN = 15.5;
+class VHand {
+  constructor(keys) { this.keys = keys; this.id = nextId++; this.q = new THREE.Quaternion(); this.vel = { x: 0, y: 0 }; this.cur = null; this.pinch = false; this.grab = false; this.consumed = false; this.loop = -1; }
+  pos(k, i) {
+    if (k[i] === 'obj') return i === 1 ? O.x + 10 : O.y + 12;
+    if (k[i] === 'btn') { const b = document.querySelector(`#rail [data-model="${(this.loop + 1) % MODELS.length}"]`).getBoundingClientRect(); return i === 1 ? b.left + b.width * 0.55 : b.top + b.height / 2; }
+    return (i === 1 ? vw : vh) * k[i];
+  }
+  update(T, dt) {
+    const loop = Math.floor(T / DEMO_LEN), t = T % DEMO_LEN;
+    if (loop !== this.loop) { this.loop = loop; }
+    const K = this.keys; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
+    const a = K[i], b = K[i + 1], u0 = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), u = a[7] ? u0 : smooth(u0);
+    // resolve moving targets (the hologram, a button) once per segment
+    if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = [this.cur ? this.cur.x : this.pos(a, 1), this.cur ? this.cur.y : this.pos(a, 2)]; this.B = [this.pos(b, 1), this.pos(b, 2)]; }
+    const x = this.A[0] + (this.B[0] - this.A[0]) * u, y = this.A[1] + (this.B[1] - this.A[1]) * u;
+    const cur = { x, y };
+    if (this.cur) { this.vel.x += ((x - this.cur.x) / dt - this.vel.x) * 0.6; this.vel.y += ((y - this.cur.y) / dt - this.vel.y) * 0.6; }
+    this.cur = cur; this.palm = { x, y: y + 40 };
+    const p = !!a[3];
+    if (p !== this.pinch) { this.pinch = p; if (p) this.justPinched = true; else this.justReleased = true; }
+    this.visible = !!a[5]; this.open = a[6]; this.ratio = p ? 0.15 : 0.8;
+    this.q.setFromAxisAngle(V(0, 0, 1), -THREE.MathUtils.degToRad(a[4] + (b[4] - a[4]) * u));
+    this.size = Math.min(vw, vh) * 0.16; this.seen = performance.now();
+  }
+}
+let demoHands = null, demoT = 0;
+
+// ================= interaction =================
+const buttons = [...document.querySelectorAll('#rail button')];
+function buttonAt(p) {
+  if (!p) return null;
+  for (const b of buttons) { const r = b.getBoundingClientRect(); if (r.width && p.x >= r.left - 6 && p.x <= r.right + 6 && p.y >= r.top - 6 && p.y <= r.bottom + 6) return b; }
+  return null;
+}
+function interact(list, dt, now) {
+  // air-tap on the rail
+  for (const h of list) {
+    h.over = buttonAt(h.cur);
+    if (h.justPinched && h.over) { h.over.click(); h.consumed = true; }
+  }
+  for (const b of buttons) b.classList.toggle('hot', list.some((h) => h.over === b));
+
+  // start / end grabs
+  for (const h of list) {
+    if (h.justPinched && !h.consumed && !O.gone) {
+      const near = Math.hypot(h.cur.x - O.x, h.cur.y - O.y) < Math.max(rad() * 1.3, 60);
+      if (near || list.some((o) => o !== h && o.grab)) h.grab = true;
+    }
+    if (!h.pinch) { h.grab = false; h.consumed = false; }
+  }
+  const G = list.filter((h) => h.grab);
+  const key = G.map((h) => h.id).join(',');
+  if (key !== O.gkey) {
+    if (!G.length && O.mode !== 'free' && O.last) {
+      const v = O.last.vel, sp = Math.hypot(v.x, v.y);
+      O.vx = sp > 250 ? v.x : 0; O.vy = sp > 250 ? v.y : 0;
+      O.w.copy(O.wHold);
+    }
+    O.gkey = key;
+    if (G.length === 1) { const h = G[0]; O.ref = { ox: O.x - h.cur.x, oy: O.y - h.cur.y, hq: h.q.clone(), oq: O.q.clone(), size: h.size, s: O.s }; }
+    if (G.length === 2) {
+      const [a, b] = G, mx = (a.cur.x + b.cur.x) / 2, my = (a.cur.y + b.cur.y) / 2;
+      O.ref = { ox: O.x - mx, oy: O.y - my, d: Math.max(30, d2(a.cur, b.cur)), ang: Math.atan2(b.cur.y - a.cur.y, b.cur.x - a.cur.x), s: O.s, oq: O.q.clone() };
+    }
+  }
+  const prevQ = O.q.clone();
+  if (G.length === 1) {
+    const h = G[0], r = O.ref; O.mode = 'grab'; O.last = h;
+    O.x += (h.cur.x + r.ox - O.x) * ease(45, dt); O.y += (h.cur.y + r.oy - O.y) * ease(45, dt);
+    // turn the hologram with the hand: rotation since the grab, amplified 1.5x
+    const dq = h.q.clone().multiply(r.hq.clone().invert());
+    if (dq.w < 0) { dq.x *= -1; dq.y *= -1; dq.z *= -1; dq.w *= -1; }
+    const ang = 2 * Math.acos(clamp(dq.w, -1, 1));
+    if (ang > 1e-4) dq.setFromAxisAngle(vTmp.set(dq.x, dq.y, dq.z).normalize(), ang * 1.5);
+    O.q.slerp(dq.multiply(r.oq), ease(30, dt));
+    // hand closer to camera (bigger) => hologram comes closer
+    O.s += (clamp(r.s * Math.pow(h.size / r.size, 1.4), 0.25, 5) - O.s) * ease(20, dt);
+    O.vx = O.vy = 0;
+  } else if (G.length === 2) {
+    const [a, b] = G, r = O.ref; O.mode = 'stretch'; O.last = a;
+    const mx = (a.cur.x + b.cur.x) / 2, my = (a.cur.y + b.cur.y) / 2;
+    O.x += (mx + r.ox - O.x) * ease(40, dt); O.y += (my + r.oy - O.y) * ease(40, dt);
+    O.s += (clamp(r.s * d2(a.cur, b.cur) / r.d, 0.2, 6) - O.s) * ease(25, dt);
+    const roll = Math.atan2(b.cur.y - a.cur.y, b.cur.x - a.cur.x) - r.ang;
+    O.q.slerp(qTmp.setFromAxisAngle(V(0, 0, 1), -roll).multiply(r.oq), ease(30, dt));
+    O.vx = O.vy = 0;
+  } else {
+    O.mode = 'free';
+    O.x += O.vx * dt; O.y += O.vy * dt;
+    O.vx *= Math.exp(-1.8 * dt); O.vy *= Math.exp(-1.8 * dt);
+    const r = rad(), sp = Math.hypot(O.vx, O.vy);
+    const out = O.x < 0 || O.x > vw || O.y < 0 || O.y > vh;
+    if (!O.gone && ((out && sp > 300) || O.x < -r || O.x > vw + r || O.y < -r || O.y > vh + r)) { O.gone = true; O.goneT = now; }
+    if (O.gone && now - O.goneT > 650) respawn();
+    if (!O.gone && sp < 500) { // drift back into view
+      const m = Math.min(r * 0.7, vw * 0.3);
+      O.vx += ((O.x < m ? m - O.x : O.x > vw - m ? vw - m - O.x : 0)) * 6 * dt;
+      O.vy += ((O.y < m ? m - O.y : O.y > vh - m ? vh - m - O.y : 0)) * 6 * dt;
+    }
+    // flick an open hand past it to spin
+    for (const h of list) {
+      if (h.pinch || h.open < 0.5) continue;
+      const v = Math.hypot(h.vel.x, h.vel.y);
+      if (v > 900 && Math.hypot(h.cur.x - O.x, h.cur.y - O.y) < rad() * 1.8) {
+        const k = ease(6, dt); O.w.y += (h.vel.x / rad()) * 0.6 * k; O.w.x += (h.vel.y / rad()) * 0.6 * k;
+      }
+    }
+    O.w.clampLength(0, 18).multiplyScalar(Math.exp(-0.7 * dt));
+    if (O.w.length() < 0.35) O.w.y += (0.35 - O.w.length()) * ease(1, dt);
+    const a = O.w.length() * dt;
+    if (a > 1e-6) O.q.premultiply(qTmp.setFromAxisAngle(vTmp.copy(O.w).normalize(), a)).normalize();
+  }
+  if (O.mode !== 'free') { // angular velocity while held, for throws
+    const dq = O.q.clone().multiply(prevQ.invert()); if (dq.w < 0) { dq.x *= -1; dq.y *= -1; dq.z *= -1; dq.w *= -1; }
+    const ang = 2 * Math.acos(clamp(dq.w, -1, 1));
+    const wNow = ang > 1e-5 ? V(dq.x, dq.y, dq.z).normalize().multiplyScalar(ang / dt) : V();
+    O.wHold.lerp(wNow, 0.3);
+  }
+
+  // explode: two open palms sweep apart fast; sweep back together to rebuild
+  const open2 = list.length === 2 && list.every((h) => !h.pinch && h.open > 0.5 && h.palm);
+  if (open2) {
+    const d = d2(list[0].palm, list[1].palm);
+    O.spread.push([now, d]); while (O.spread.length && now - O.spread[0][0] > 500) O.spread.shift();
+    const d0 = O.spread[0][1];
+    if (now - O.exAt > 900) {
+      if (!O.exT && d - d0 > vw * 0.22 && d > vw * 0.4) { toggleExplode(1); O.exAt = now; }
+      else if (O.exT && d0 - d > vw * 0.22 && d < vw * 0.3) { toggleExplode(0); O.exAt = now; }
+    }
+  } else O.spread.length = 0;
+
+  for (const h of list) h.justPinched = h.justReleased = false;
+}
+
+// ================= mouse / touch fallback =================
+const ptrs = new Map(); let pinch0 = null;
+addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,#start')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: d2(a, b), s: O.s }; } });
+addEventListener('pointermove', (e) => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 1) {
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, l = Math.hypot(dx, dy);
+    if (l > 0) { O.q.premultiply(qTmp.setFromAxisAngle(V(dy, dx, 0).normalize(), l * 0.008)); O.w.set(dy, dx, 0).multiplyScalar(0.02); }
+  }
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2 && pinch0) { const [a, b] = [...ptrs.values()]; O.s = clamp(pinch0.s * d2(a, b) / pinch0.d, 0.2, 6); }
+});
+const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; };
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+addEventListener('wheel', (e) => { if (e.target.closest('#start')) return; O.s = clamp(O.s * Math.exp(-e.deltaY * 0.0012), 0.2, 6); }, { passive: true });
+addEventListener('dblclick', (e) => { if (!e.target.closest('button,a,#start')) toggleExplode(); });
+
+// ================= render =================
+function render(dt, now) {
+  const m = MODELS[O.model];
+  O.alpha = Math.min(1, O.alpha + dt * 1.6);
+  O.ex += (O.exT - O.ex) * ease(5, dt);
+  const pop = 0.55 + 0.45 * (1 - Math.pow(1 - O.alpha, 3));
+  holder.position.set(O.x - vw / 2, vh / 2 - O.y, 0);
+  holder.quaternion.copy(O.q);
+  holder.scale.setScalar(Math.max(1, rad() * pop));
+  for (const p of m.children) {
+    const u = p.userData;
+    p.position.copy(u.base).addScaledVector(u.dir, O.ex);
+    p.scale.setScalar(1 + u.grow * O.ex);
+    if (u.spin) p.rotation[u.axis] += u.spin * dt * (0.4 + O.ex * 1.6);
+  }
+  const held = O.mode !== 'free';
+  const flicker = O.alpha < 1 ? 0.6 + 0.4 * Math.abs(Math.sin(now * 0.04)) : 1;
+  const o = (O.gone ? 0 : 1) * O.alpha * flicker * (held ? 1.25 : 1);
+  for (const mat of m.userData.mats) mat.opacity = Math.min(1, o * mat.userData.k * (mat.userData.k < 1 && held ? 1.8 : 1));
+  for (const f of m.userData.fills) f.uniforms.o.value = o;
+  renderer.render(scene, camera);
+}
+
+function drawHUD(list, now, fps) {
+  hx.clearRect(0, 0, vw, vh);
+  const held = O.mode !== 'free';
+  if (!O.gone && O.alpha > 0.05) {
+    const r = Math.max(40, rad() * 1.32), rot = now / 2600;
+    hx.save(); hx.translate(O.x, O.y); hx.globalAlpha = O.alpha;
+    hx.strokeStyle = held ? 'rgba(255,255,255,.75)' : 'rgba(88,230,255,.45)'; hx.lineWidth = 1;
+    hx.beginPath(); hx.arc(0, 0, r, 0, Math.PI * 2); hx.stroke();
+    for (let i = 0; i < 48; i++) { const a = rot + i / 48 * Math.PI * 2, l = i % 12 === 0 ? 12 : i % 4 === 0 ? 6 : 3; hx.beginPath(); hx.moveTo(Math.cos(a) * r, Math.sin(a) * r); hx.lineTo(Math.cos(a) * (r + l), Math.sin(a) * (r + l)); hx.stroke(); }
+    hx.lineWidth = 2.5; hx.strokeStyle = held ? '#ffffff' : 'rgba(88,230,255,.85)';
+    for (let k = 0; k < 3; k++) { const a = -rot * 1.7 + k * Math.PI * 2 / 3; hx.beginPath(); hx.arc(0, 0, r + 20, a, a + 0.55); hx.stroke(); }
+    hx.restore();
+    // label with a leader line, kept on screen
+    const e = new THREE.Euler().setFromQuaternion(O.q), deg = (v) => Math.round(THREE.MathUtils.radToDeg(v));
+    const right = O.x + r + 200 < vw, sx = right ? 1 : -1;
+    const ax = O.x + sx * r * 0.707, ay = O.y - r * 0.707;
+    const bx = clamp(ax + 34 * sx, right ? 8 : Math.min(218, vw - 8), right ? vw - 218 : vw - 8), by = clamp(ay - 30, 64, vh - 70);
+    hx.globalAlpha = O.alpha; hx.lineWidth = 1; hx.strokeStyle = 'rgba(88,230,255,.7)';
+    hx.beginPath(); hx.moveTo(ax, ay); hx.lineTo(bx, by); hx.lineTo(bx + 160 * sx, by); hx.stroke();
+    hx.font = '600 15px Rajdhani, sans-serif'; hx.textAlign = right ? 'left' : 'right'; hx.fillStyle = '#e6f7ff';
+    hx.fillText(`${MODELS[O.model].userData.name.toUpperCase()} · ${O.mode === 'free' ? 'FLOATING' : O.mode === 'grab' ? 'HELD' : 'STRETCH'}`, bx + 4 * sx, by - 8);
+    hx.font = '500 13px Rajdhani, sans-serif'; hx.fillStyle = 'rgba(143,179,199,.95)';
+    hx.fillText(`SCALE ${O.s.toFixed(2)}×  X ${deg(e.x)}°  Y ${deg(e.y)}°  Z ${deg(e.z)}°`, bx + 4 * sx, by + 16);
+    if (O.ex > 0.05) hx.fillText(`EXPLODED ${Math.round(O.ex * 100)}%`, bx + 4 * sx, by + 32);
+    hx.globalAlpha = 1; hx.textAlign = 'left';
+  }
+  for (const h of list) {
+    if (h.visible === false || !h.cur) continue;
+    if (h.pts) {
+      hx.strokeStyle = 'rgba(88,230,255,.35)'; hx.lineWidth = 1.2; hx.beginPath();
+      for (const [a, b] of BONES) { hx.moveTo(h.pts[a].x, h.pts[a].y); hx.lineTo(h.pts[b].x, h.pts[b].y); }
+      hx.stroke(); hx.fillStyle = 'rgba(185,246,255,.8)';
+      for (const i of TIPS) { hx.beginPath(); hx.arc(h.pts[i].x, h.pts[i].y, 3, 0, Math.PI * 2); hx.fill(); }
+    } else { // demo hand: a palm marker
+      hx.strokeStyle = 'rgba(88,230,255,.4)'; hx.lineWidth = 1.2; hx.beginPath(); hx.arc(h.palm.x, h.palm.y + 30, 26, 0, Math.PI * 2); hx.stroke();
+    }
+    const k = clamp((h.ratio - 0.3) / 0.5, 0, 1), rr = 9 + k * 20;
+    hx.lineWidth = 2; hx.strokeStyle = h.pinch ? '#ffffff' : 'rgba(88,230,255,.9)';
+    hx.beginPath(); hx.arc(h.cur.x, h.cur.y, rr, 0, Math.PI * 2); hx.stroke();
+    if (h.pinch) { hx.fillStyle = 'rgba(255,255,255,.85)'; hx.beginPath(); hx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); hx.fill(); }
+    if (h.grab && !O.gone) { hx.strokeStyle = 'rgba(255,255,255,.5)'; hx.setLineDash([4, 6]); hx.beginPath(); hx.moveTo(h.cur.x, h.cur.y); hx.lineTo(O.x, O.y); hx.stroke(); hx.setLineDash([]); }
+  }
+  $('status').innerHTML = `Rohit Verse <span>· ${demoHands ? 'demo' : list.length + (list.length === 1 ? ' hand' : ' hands')} · ${Math.round(fps)} fps</span>`;
+}
+
+// ================= main loop =================
+let running = false;
+function start() {
+  if (running) return; running = true;
   let last = performance.now(), fps = 60, frame = 0;
+  const hint = $('hint');
   const tick = (now) => {
     requestAnimationFrame(tick);
     const raw = (now - last) / 1000; last = now;
-    const dt = Math.min(raw, 0.05);
-    const inp = read(now);
-    const n = Math.max(1, Math.ceil(dt * 120));
-    for (let i = 0; i < n; i++) step(inp, dt / n, now / 1000);
-    render(dt);
-    drawBones(inp.draw);
+    const dt = clamp(raw, 1 / 240, 0.05);
+    let list;
+    if (demoHands) { demoT += dt; for (const h of demoHands) h.update(demoT, dt); list = demoHands.filter((h) => h.visible); }
+    else { prune(now); list = hands; }
+    interact(list, dt, now);
+    render(dt, now);
+    drawHUD(list, now, fps);
     fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
-    if (frame++ % 8 === 0) {
-      hint.style.opacity = inp.lead ? 0 : 1;
-      const f = inp.lead ? inp.lead.fingers : null;
-      hud.innerHTML = inp.lead
-        ? `<b>${SHAPES[F.shape].name}</b> · ${f} finger${f === 1 ? '' : 's'} · ${inp.tool ? `size ×${F.scale.toFixed(2)}` : 'add 2nd hand to resize'} · ${fps.toFixed(0)} fps`
-        : `${fps.toFixed(0)} fps`;
+    if (frame++ % 10 === 0 && !demoHands) {
+      const msg = !landmarker ? '' : !list.length ? 'Show your hand to the camera' : list.some((h) => h.grab) ? '' : O.gone ? '' : 'Pinch on the hologram to grab it';
+      hint.textContent = msg; hint.style.opacity = msg ? 1 : 0;
     }
   };
   requestAnimationFrame(tick);
 }
+window.__holo = { O, get hands() { return demoHands || hands; } };
 
 async function openCamera() {
   if (stream) stream.getTracks().forEach((t) => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 960 }, height: { ideal: 540 } } });
-  video.srcObject = stream;
-  mirror = facing === 'user';
-  video.classList.toggle('mirror', mirror);
+  const small = matchMedia('(pointer:coarse)').matches;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: small ? 960 : 1280 }, height: { ideal: small ? 540 : 720 }, frameRate: { ideal: 60 } } });
+  video.srcObject = stream; mirror = facing === 'user'; video.classList.toggle('mirror', mirror);
   await video.play();
 }
-
 async function loadModel() {
   const { FilesetResolver, HandLandmarker } = await import('vision');
   const files = await FilesetResolver.forVisionTasks(WASM);
-  const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.5 });
-  try { return await HandLandmarker.createFromOptions(files, opts('GPU')); }
-  catch { return await HandLandmarker.createFromOptions(files, opts('CPU')); }
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.55 });
+  try { return await HandLandmarker.createFromOptions(files, opts('GPU')); } catch { return await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
-
+function opened() {
+  $('start').classList.add('hide'); $('top').hidden = false; $('rail').hidden = false; $('sig').hidden = false; $('demo').hidden = true;
+  const wel = $('welcome'); requestAnimationFrame(() => wel.classList.add('show')); setTimeout(() => wel.classList.remove('show'), 2600);
+  go.disabled = false; go.textContent = 'Close'; go.onclick = () => $('start').classList.add('hide');
+  respawn(); start();
+}
 const go = $('go'), err = $('err');
 go.onclick = async () => {
   err.textContent = '';
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    err.textContent = 'The camera only works when this page is opened over https (or from your own computer).';
-    return;
-  }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { err.textContent = 'The camera only works when this page is opened over https.'; return; }
   go.disabled = true; go.textContent = 'Starting camera…';
   try {
     await openCamera();
     go.textContent = 'Loading hand model…';
     landmarker = await loadModel();
-    read = readCamera;
-    started();
-    loop();
+    detectLoop(); opened();
   } catch (e) {
-    console.error(e);
-    go.disabled = false; go.textContent = 'Try again';
+    console.error(e); go.disabled = false; go.textContent = 'Try again';
     err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.'
-      : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.'
-      : 'Could not start: ' + (e.message || e);
+      : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
   }
 };
-// After starting, the intro becomes a help panel with a single Close button.
-function started() {
-  $('start').classList.add('hide'); $('tools').hidden = false; $('demo').hidden = true;
-  go.disabled = false; go.textContent = 'Close';
-  go.onclick = () => $('start').classList.add('hide');
-}
-$('demo').onclick = () => {
-  read = readDemo; video.hidden = true; $('flip').hidden = true;
-  started();
-  loop();
-};
+$('demo').onclick = () => { demoHands = [new VHand(DEMO_A), new VHand(DEMO_B)]; video.hidden = true; $('flip').hidden = true; opened(); };
 $('help').onclick = () => $('start').classList.toggle('hide');
-$('flip').onclick = async () => {
-  facing = facing === 'user' ? 'environment' : 'user';
-  try { await openCamera(); hands.clear(); leadId = toolId = null; } catch (e) { facing = 'user'; }
-};
+$('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera(); hands = []; } catch { facing = 'user'; } };
 if (new URLSearchParams(location.search).has('demo')) $('demo').click();
 </script>
 </body>
