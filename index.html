@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rovi · Rohit Verse</title>
-<meta name="description" content="Welcome to Rohit Verse. Draw in the air with your finger, grab and throw what you make, and talk to Rovi to create balls, ropes, cars and more. Designed by Rohit.">
+<meta name="description" content="Welcome to Rohit Verse. Make anything with your hands: pick a shape, pinch to place it, and ask Rovi for rockets, dogs, cars and more. Designed by Rohit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>
@@ -23,34 +23,42 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 a{color:var(--c)}
 .hud{position:fixed;z-index:4}
 .lbl{font:600 14px/1.3 Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-#status{top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));color:var(--c);text-shadow:0 0 10px rgba(88,230,255,.6);pointer-events:none}
+#bar{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 16px)}
+.tb{position:relative;width:66px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:1px solid rgba(88,230,255,.3);background:rgba(4,22,36,.7);border-radius:8px;color:var(--c);overflow:hidden;transition:background .15s,transform .15s,box-shadow .15s,color .15s}
+.tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tb .em{display:block;font-style:normal;font-size:25px;line-height:26px;height:26px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.tb span{font:600 11px/1 Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tb::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p,0) * 100%);background:#fff;box-shadow:0 0 10px #fff}
+.tb:hover{border-color:var(--c)}
+.tb.on{background:var(--c);color:#02060c;box-shadow:0 0 18px rgba(88,230,255,.6)}
+.tb.del{color:#ff9aae;border-color:rgba(255,120,140,.55)}
+.tb.del.on{background:#ff5f7e;color:#02060c;box-shadow:0 0 18px rgba(255,95,126,.6)}
+.tb.hot{transform:scale(1.12);background:rgba(255,80,110,.5);color:#fff}
+#status{left:max(14px,env(safe-area-inset-left));bottom:max(70px,calc(env(safe-area-inset-bottom) + 70px));color:var(--c);text-shadow:0 0 10px rgba(88,230,255,.6);pointer-events:none;font-size:13px}
 #status span{color:var(--dim)}
-#tools{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#tools{right:max(12px,env(safe-area-inset-right));bottom:max(32px,calc(env(safe-area-inset-bottom) + 30px));display:flex;gap:8px}
 #tools button{min-width:44px;height:44px;padding:0 14px;border:1px solid rgba(88,230,255,.35);background:rgba(4,22,36,.6);border-radius:4px;color:var(--c)}
 #tools button.on{background:var(--c);color:#02060c}
-#talk{top:max(62px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 28px));text-align:center;pointer-events:none}
+#talk{top:110px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 28px));text-align:center;pointer-events:none}
 #talk p{margin:4px 0;font:500 17px/1.35 "Space Grotesk",sans-serif;text-shadow:0 1px 10px #000;transition:opacity .4s}
 #talk .you{color:var(--dim)}
 #talk .you b,#talk .rv b{font:700 13px Rajdhani,sans-serif;letter-spacing:.18em;margin-right:8px}
 #talk .rv{color:var(--ink)}
 #talk .rv b{color:var(--c)}
-#cmd{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;width:min(440px,calc(100% - 170px))}
+#cmd{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;width:min(440px,calc(100% - 200px))}
 #cmd input{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;background:rgba(4,22,36,.7);border:1px solid rgba(88,230,255,.35);border-radius:4px;color:var(--ink)}
 #cmd input::placeholder{color:rgba(143,179,199,.8)}
 #cmd button{height:46px;padding:0 16px;background:var(--c);color:#02060c;border-radius:4px}
-#bin{right:max(16px,env(safe-area-inset-right));bottom:max(34px,calc(env(safe-area-inset-bottom) + 30px));width:96px;height:72px;display:grid;place-items:center;border:1px dashed rgba(255,120,140,.55);border-radius:10px;color:rgba(255,160,175,.9);pointer-events:none;transition:background .15s,transform .15s}
-#bin.hot{background:rgba(255,80,110,.25);transform:scale(1.08)}
-#bin svg{display:block;margin:0 auto 2px}
 #sig{right:max(16px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font:600 12px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(143,179,199,.9);pointer-events:none}
 #sig b{color:var(--c)}
-#hint{left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px));text-align:center;color:var(--c);text-shadow:0 0 12px rgba(88,230,255,.7);pointer-events:none;transition:opacity .4s;padding:0 16px}
+#hint{left:0;right:0;bottom:max(112px,calc(env(safe-area-inset-bottom) + 108px));text-align:center;color:var(--c);text-shadow:0 0 12px rgba(88,230,255,.7);pointer-events:none;transition:opacity .4s;padding:0 16px}
 #welcome{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s}
 #welcome.show{opacity:1}
 #welcome p{margin:0;font:600 clamp(16px,2.4vw,22px) Rajdhani,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--dim)}
 #welcome h2{margin:.1em 0 0;font:700 clamp(48px,11vw,120px)/.9 Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 24px rgba(88,230,255,.8),0 0 60px rgba(88,230,255,.4)}
 #start{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(110% 80% at 50% 30%,rgba(6,38,60,.85),rgba(2,6,12,.97));overflow:auto;transition:opacity .4s;touch-action:auto}
 #start.hide{opacity:0;pointer-events:none}
-.card{width:min(680px,100%);display:grid;gap:16px}
+.card{width:min(700px,100%);display:grid;gap:16px}
 .kick{margin:0;font:600 15px Rajdhani,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--c)}
 h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .lead{margin:0;color:var(--dim);font-size:18px}
@@ -59,7 +67,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
 .btn:hover{background:#b9f6ff}
 .btn.ghost{background:rgba(88,230,255,.12);color:var(--c);box-shadow:inset 0 0 0 1px rgba(88,230,255,.4)}
 .btn:disabled{opacity:.6;cursor:progress}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
 .box{margin:0;padding:14px 16px;border:1px solid rgba(88,230,255,.22);background:rgba(88,230,255,.05);font-size:15px}
 .box h3{margin:0 0 8px;font:700 14px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
 .box ul{margin:0;padding-left:18px;display:grid;gap:6px}
@@ -70,13 +78,18 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
 #err{color:#ffb4b4;min-height:1.4em;margin:0}
 [hidden]{display:none!important}
 @media (max-width:700px){
-  #cmd{width:calc(100% - 140px)}
+  .tb{width:50px;height:50px;gap:2px;border-radius:6px}
+  .tb svg{width:20px;height:20px}
+  .tb .em{font-size:19px;line-height:20px;height:20px}
+  .tb span{font-size:9px;letter-spacing:.04em}
+  #cmd{width:calc(100% - 28px);bottom:max(44px,calc(env(safe-area-inset-bottom) + 40px))}
   #cmd button{display:none}
-  #bin{width:84px;height:62px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 28px))}
-  #talk{top:max(58px,calc(env(safe-area-inset-top) + 54px))}
-  #talk p{font-size:15px}
+  #tools{bottom:auto;top:auto;bottom:max(100px,calc(env(safe-area-inset-bottom) + 96px))}
+  #status{bottom:max(104px,calc(env(safe-area-inset-bottom) + 100px))}
   #status .full{display:none}
-  #sig{bottom:auto;right:auto;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:11px;letter-spacing:.14em}
+  #hint{bottom:max(156px,calc(env(safe-area-inset-bottom) + 152px))}
+  #talk p{font-size:15px}
+  #sig{font-size:11px;letter-spacing:.14em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -87,6 +100,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
 <canvas id="cv"></canvas>
 <div id="scan" class="fx"></div>
 
+<div id="bar" class="hud" role="toolbar" aria-label="Things to make" hidden></div>
 <div id="status" class="hud lbl" hidden><span class="full">Rohit Verse · </span>Rovi <span>· standby</span></div>
 <div id="tools" class="hud" hidden>
   <button id="mic" class="lbl" type="button" aria-pressed="false">Mic off</button>
@@ -95,11 +109,10 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
 </div>
 <div id="talk" class="hud" aria-live="polite"><p class="you" id="youLine"></p><p class="rv" id="rvLine"></p></div>
 <form id="cmd" class="hud" hidden>
-  <label for="cmdIn" class="small" style="position:absolute;left:-9999px">Command for Rovi</label>
-  <input id="cmdIn" autocomplete="off" placeholder="Type to Rovi… e.g. make a ball">
-  <button type="submit" class="lbl">Send</button>
+  <label for="cmdIn" class="small" style="position:absolute;left:-9999px">Ask Rovi to make something</label>
+  <input id="cmdIn" autocomplete="off" placeholder="Ask Rovi for anything… e.g. a rocket">
+  <button type="submit" class="lbl">Make</button>
 </form>
-<div id="bin" class="hud lbl" hidden><div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Drop to delete</div></div>
 <div id="sig" class="hud" hidden>Designed by <b>Rohit</b></div>
 <div id="hint" class="hud lbl" style="opacity:0"></div>
 <div id="welcome" aria-hidden="true"><div><p>Welcome to</p><h2>Rohit Verse</h2></div></div>
@@ -108,7 +121,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
   <div class="card">
     <p class="kick">Welcome to Rohit Verse</p>
     <h1 id="t">Meet Rovi</h1>
-    <p class="lead">Build anything in the air with your hands, then talk to it. Point to draw, pinch to grab, and tell Rovi what to make.</p>
+    <p class="lead">Make anything with your hands. Pick a shape at the top, pinch to drop it anywhere, and ask Rovi for anything else.</p>
     <div class="row">
       <button class="btn" id="go" type="button">Start Rovi</button>
       <button class="btn ghost" id="demo" type="button">Watch demo</button>
@@ -117,20 +130,19 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
     <p id="err" role="status"></p>
     <div class="cols">
       <div class="box"><h3>Your hands</h3><ul>
-        <li><b>Point</b> your index finger to draw in the air. Close a circle and it becomes a ball; a square becomes a box.</li>
-        <li><b>Pinch</b> anything to grab it. Move it, or let go mid-swing to throw it.</li>
-        <li>While holding, <b>pinch with your other hand</b> and pull apart to resize.</li>
-        <li>Drop it on the <b>bin</b> (bottom right) to delete.</li>
+        <li>Hold your <b>finger on a shape</b> at the top for a moment to pick it. <b>More</b> shows rockets, houses, trees, pets and more.</li>
+        <li><b>Pinch</b> anywhere to place it. Keep pinching to make more.</li>
+        <li>Pinch something that's already there to <b>move or throw</b> it. Pinch with your other hand and pull apart to resize.</li>
+        <li>Pick <b>Eraser</b> and pinch a shape to delete it, or drop anything on the Eraser button.</li>
       </ul></div>
       <div class="box"><h3>Talk to Rovi</h3><ul>
-        <li><q>Rovi, make a ball</q> · <q>box</q> · <q>car</q> · <q>rope</q></li>
-        <li><q>Make it a rope</q> or <q>make it real</q> for your last drawing</li>
-        <li><q>Drive</q> · <q>stop</q> · <q>slow motion</q> · <q>normal speed</q> · <q>freeze</q></li>
-        <li><q>Zero gravity</q> · <q>gravity on</q> · <q>explode</q> · <q>spin</q></li>
-        <li><q>Bigger</q> · <q>smaller</q> · <q>make it red</q> · <q>zoom in</q> · <q>undo</q> · <q>clear</q></li>
+        <li><q>Rovi, make a rocket</q> · dog · house · tree · pizza · guitar · anything</li>
+        <li><q>Make 5 red stars</q> · <q>write Rohit</q></li>
+        <li><q>Drive</q> · <q>slow motion</q> · <q>gravity on</q> · <q>float</q> · <q>explode</q></li>
+        <li><q>Delete the dog</q> · <q>undo</q> · <q>clear</q> · <q>bigger</q> · <q>make it red</q></li>
       </ul></div>
     </div>
-    <p class="small">Voice works best in Chrome on a computer or Android phone. Chrome turns your voice commands into text using Google's speech service; your camera video stays on your device. You can always type commands instead. No camera? Drag with the mouse or a finger to draw and move things.</p>
+    <p class="small">Voice works best in Chrome on a computer or Android phone. Chrome turns your voice commands into text using Google's speech service; your camera video stays on your device. You can always type instead. No camera? Click a shape, click to place it, drag to move.</p>
     <p class="byline">Designed by <b>Rohit</b></p>
     <p class="small">Built with MediaPipe hand tracking and Matter.js physics.</p>
   </div>
@@ -152,42 +164,105 @@ class OneEuro {
   static a(c, dt) { const r = 2 * Math.PI * c * dt; return r / (r + 1); }
   f(v, dt) { if (this.x === null) return (this.x = v); this.dx += OneEuro.a(this.dc, dt) * ((v - this.x) / dt - this.dx); this.x += OneEuro.a(this.mc + this.b * Math.abs(this.dx), dt) * (v - this.x); return this.x; }
 }
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
 // ================= canvas & view =================
-const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d');
+const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d'), bar = $('bar');
 let vw = innerWidth, vh = innerHeight, dpr = 1;
+let barRects = [], barBox = { left: 0, right: 0, top: 0, bottom: 0 }, barBottom = 0;
 const view = { z: 1, zt: 1 };
-const FLOOR = () => vh - 100;
+const FLOOR = () => vh - (vw <= 700 ? 150 : 100);
+const TOP = () => barBottom + 6;
+const BASE = () => clamp(Math.min(vw, vh) * 0.058, 26, 44);
 const toWorld = (p) => ({ x: (p.x - vw / 2) / view.z + vw / 2, y: (p.y - vh / 2) / view.z + vh / 2 });
-const toScreen = (p) => ({ x: (p.x - vw / 2) * view.z + vw / 2, y: (p.y - vh / 2) * view.z + vh / 2 });
 
 // ================= physics =================
 const engine = Engine.create();
 const world = engine.world;
-engine.gravity.y = 1;
+engine.gravity.y = 0; // float: things stay where you put them (the Gravity button turns it on)
 const walls = {
   floor: Bodies.rectangle(0, 0, 60000, 100, { isStatic: true, friction: 0.8 }),
+  top: Bodies.rectangle(0, 0, 60000, 100, { isStatic: true }),
   left: Bodies.rectangle(0, 0, 100, 60000, { isStatic: true }),
   right: Bodies.rectangle(0, 0, 100, 60000, { isStatic: true }),
 };
 Composite.add(world, Object.values(walls));
+function placeWalls() {
+  Body.setPosition(walls.floor, { x: vw / 2, y: FLOOR() + 50 });
+  Body.setPosition(walls.top, { x: vw / 2, y: TOP() - 50 });
+  Body.setPosition(walls.left, { x: -50, y: vh / 2 });
+  Body.setPosition(walls.right, { x: vw + 50, y: vh / 2 });
+}
+function layoutBar() {
+  if (bar.hidden) { barRects = []; barBottom = 0; return; }
+  barRects = [...bar.children].map((b) => ({ b, r: b.getBoundingClientRect() }));
+  barBox = bar.getBoundingClientRect(); barBottom = barBox.bottom;
+  $('talk').style.top = Math.round(barBox.bottom + 34) + 'px';
+}
+function relayout() { layoutBar(); placeWalls(); }
 function resize() {
   vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = vw * dpr; cv.height = vh * dpr;
-  Body.setPosition(walls.floor, { x: vw / 2, y: FLOOR() + 50 });
-  Body.setPosition(walls.left, { x: -50, y: vh / 2 });
-  Body.setPosition(walls.right, { x: vw + 50, y: vh / 2 });
+  relayout();
 }
 addEventListener('resize', resize);
 resize();
 
 const PALETTE = ['#58e6ff', '#ff5fd2', '#ffe066', '#6dffb0', '#b49bff', '#ff9e5e'];
 const COLORS = { red: '#ff4d5e', blue: '#4d8bff', green: '#4dff88', yellow: '#ffe066', pink: '#ff5fd2', purple: '#b49bff', violet: '#b49bff', orange: '#ff9e5e', white: '#ffffff', cyan: '#58e6ff', gold: '#ffc94d', golden: '#ffc94d', silver: '#cfd8e3', aqua: '#58e6ff' };
-let colorIdx = 0, ink = '#58e6ff', nextOid = 1;
+let colorIdx = 0, nextOid = 1;
 const nextColor = () => PALETTE[colorIdx++ % PALETTE.length];
 let objs = [], selected = null, particles = [];
 
-function addObj(o) { o.id = nextOid++; o.k = 1; objs.push(o); select(o); const c = center(o); burst(c.x, c.y, o.color, 18); return o; }
+// ================= what you can make =================
+function polyPts(n, r, rot) { const P = []; for (let i = 0; i < n; i++) { const a = rot + (i / n) * Math.PI * 2; P.push({ x: Math.cos(a) * r, y: Math.sin(a) * r }); } return P; }
+function starPts(r) { const P = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.46 : r; P.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr }); } return P; }
+function heartPts(r) {
+  const P = [];
+  for (let i = 0; i < 48; i++) { const t = (i / 48) * Math.PI * 2; const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); P.push({ x: (x * r) / 16, y: ((y - 2.5) * r) / 16 }); }
+  return P;
+}
+const SHAPES = {
+  circle:   { label: 'Circle' },
+  square:   { label: 'Square',   pts: (r) => [{ x: -r * 0.85, y: -r * 0.85 }, { x: r * 0.85, y: -r * 0.85 }, { x: r * 0.85, y: r * 0.85 }, { x: -r * 0.85, y: r * 0.85 }] },
+  triangle: { label: 'Triangle', pts: (r) => polyPts(3, r * 1.2, -Math.PI / 2) },
+  star:     { label: 'Star',     pts: (r) => starPts(r * 1.25) },
+  heart:    { label: 'Heart',    pts: (r) => heartPts(r * 1.05) },
+  hexagon:  { label: 'Hexagon',  pts: (r) => polyPts(6, r * 1.05, 0) },
+  pentagon: { label: 'Pentagon', pts: (r) => polyPts(5, r * 1.08, -Math.PI / 2) },
+  diamond:  { label: 'Diamond',  pts: (r) => [{ x: 0, y: -r * 1.25 }, { x: r * 0.85, y: 0 }, { x: 0, y: r * 1.25 }, { x: -r * 0.85, y: 0 }] },
+  line:     { label: 'Line',     pts: (r) => [{ x: -r * 2.3, y: -7 }, { x: r * 2.3, y: -7 }, { x: r * 2.3, y: 7 }, { x: -r * 2.3, y: 7 }] },
+};
+// words Rovi understands for shapes
+const SHAPE_WORDS = {
+  circle: ['circle', 'ball', 'sphere', 'bubble', 'round', 'dot', 'orb'],
+  square: ['square', 'box', 'cube', 'block', 'crate', 'brick'],
+  triangle: ['triangle', 'pyramid'],
+  star: ['star'], heart: ['heart', 'dil'], hexagon: ['hexagon'], pentagon: ['pentagon'], diamond: ['diamond'],
+  line: ['line', 'plank', 'stick', 'beam', 'bar', 'platform'],
+  rope: ['rope', 'chain', 'string', 'swing'],
+  car: ['car', 'vehicle', 'gaadi'],
+};
+const EMOJI = {
+  apple: '🍎', banana: '🍌', mango: '🥭', grape: '🍇', grapes: '🍇', watermelon: '🍉', strawberry: '🍓', cherry: '🍒', pineapple: '🍍', lemon: '🍋', peach: '🍑', coconut: '🥥', carrot: '🥕', corn: '🌽', tomato: '🍅',
+  pizza: '🍕', burger: '🍔', fries: '🍟', cake: '🎂', donut: '🍩', doughnut: '🍩', icecream: '🍦', cookie: '🍪', chocolate: '🍫', candy: '🍬', lollipop: '🍭', coffee: '☕', tea: '🍵', chai: '🍵', egg: '🥚', bread: '🍞', popcorn: '🍿', momo: '🥟', dumpling: '🥟', noodles: '🍜', sandwich: '🥪', hotdog: '🌭',
+  football: '⚽', soccer: '⚽', basketball: '🏀', cricket: '🏏', tennis: '🎾', baseball: '⚾', volleyball: '🏐', rugby: '🏉', bowling: '🎳', trophy: '🏆', medal: '🥇', goal: '🥅',
+  dog: '🐶', puppy: '🐶', cat: '🐱', kitten: '🐱', lion: '🦁', tiger: '🐯', elephant: '🐘', monkey: '🐵', panda: '🐼', rabbit: '🐰', bunny: '🐰', bear: '🐻', fox: '🦊', cow: '🐮', pig: '🐷', horse: '🐴', unicorn: '🦄', frog: '🐸', fish: '🐟', shark: '🦈', whale: '🐳', dolphin: '🐬', octopus: '🐙', crab: '🦀', bird: '🐦', parrot: '🦜', peacock: '🦚', owl: '🦉', penguin: '🐧', chicken: '🐔', hen: '🐔', duck: '🦆', eagle: '🦅', butterfly: '🦋', bee: '🐝', ladybug: '🐞', snail: '🐌', snake: '🐍', turtle: '🐢', dinosaur: '🦖', dino: '🦖', dragon: '🐉', spider: '🕷️', mouse: '🐭', camel: '🐫', giraffe: '🦒', zebra: '🦓', koala: '🐨', goat: '🐐', sheep: '🐑', wolf: '🐺',
+  rocket: '🚀', plane: '✈️', airplane: '✈️', aeroplane: '✈️', jet: '✈️', helicopter: '🚁', bike: '🚲', bicycle: '🚲', cycle: '🚲', motorbike: '🏍️', motorcycle: '🏍️', scooter: '🛵', bus: '🚌', train: '🚆', ship: '🚢', boat: '⛵', truck: '🚚', taxi: '🚕', ambulance: '🚑', tractor: '🚜', ufo: '🛸', satellite: '🛰️', auto: '🛺', rickshaw: '🛺',
+  house: '🏠', home: '🏠', building: '🏢', castle: '🏰', tent: '⛺', temple: '🛕', tree: '🌳', palm: '🌴', flower: '🌸', rose: '🌹', sunflower: '🌻', tulip: '🌷', cactus: '🌵', leaf: '🍃', mushroom: '🍄', mountain: '⛰️', volcano: '🌋', sun: '☀️', moon: '🌙', earth: '🌍', globe: '🌍', planet: '🪐', saturn: '🪐', cloud: '☁️', rain: '🌧️', snowman: '⛄', snowflake: '❄️', snow: '❄️', rainbow: '🌈', fire: '🔥', flame: '🔥', water: '💧', lightning: '⚡', thunder: '⚡', comet: '☄️', wave: '🌊',
+  crown: '👑', gem: '💎', jewel: '💎', ring: '💍', gift: '🎁', balloon: '🎈', party: '🎉', bomb: '💣', key: '🔑', lock: '🔒', bell: '🔔', clock: '⏰', watch: '⌚', phone: '📱', mobile: '📱', laptop: '💻', computer: '💻', camera: '📷', tv: '📺', television: '📺', guitar: '🎸', drum: '🥁', piano: '🎹', trumpet: '🎺', violin: '🎻', music: '🎵', headphones: '🎧', book: '📖', pencil: '✏️', pen: '🖊️', magnet: '🧲', bulb: '💡', lamp: '💡', money: '💰', cash: '💵', glasses: '👓', sunglasses: '🕶️', hat: '🎩', cap: '🧢', shoe: '👟', shirt: '👕', tshirt: '👕', dress: '👗', bag: '👜', umbrella: '☂️', anchor: '⚓', sword: '🗡️', shield: '🛡️', bow: '🏹', dice: '🎲', puzzle: '🧩', chess: '♟️', flag: '🚩', kite: '🪁', candle: '🕯️', diya: '🪔', magic: '✨', sparkle: '✨',
+  robot: '🤖', alien: '👽', ghost: '👻', skull: '💀', smiley: '😀', smile: '😀', laugh: '😂', emoji: '😎', clown: '🤡', poop: '💩', thumbsup: '👍', eye: '👁️', brain: '🧠', baby: '👶', king: '🤴', queen: '👸', santa: '🎅', superhero: '🦸', wizard: '🧙',
+};
+const THINGS = ['rocket', 'house', 'tree', 'football', 'apple', 'pizza', 'dog', 'cat', 'balloon', 'guitar'];
+const SHAPE_TOOLS = ['circle', 'square', 'triangle', 'star', 'heart', 'hexagon', 'diamond', 'line', 'rope', 'car'];
+const PHYS = { restitution: 0.35, friction: 0.3, frictionAir: 0.01, density: 0.0015 };
+
+function addObj(o) {
+  o.id = nextOid++; o.k = 1; objs.push(o); select(o);
+  const c = center(o); burst(c.x, c.y, o.color, 18);
+  if (objs.length > 150) removeObj(objs[0], false);
+  return o;
+}
 function select(o) { selected = o; }
 function bodiesOf(o) {
   if (o.kind === 'rope') return [...o.nodes, ...o.cons, o.pin];
@@ -195,23 +270,40 @@ function bodiesOf(o) {
   return o.body ? [o.body] : [];
 }
 function removeObj(o, fx = true) {
-  if (!o) return;
+  if (!o || !objs.includes(o)) return;
   for (const h of allHands()) if (h.grab && h.grab.o === o) releaseGrab(h, true);
   if (fx) { const c = center(o); burst(c.x, c.y, '#ff6b8a', 26); }
   Composite.remove(world, bodiesOf(o));
   objs = objs.filter((x) => x !== o);
   if (selected === o) selected = objs[objs.length - 1] || null;
 }
-function clearAll() { for (const o of [...objs]) removeObj(o, false); engine.gravity.y = 1; engine.timing.timeScale = 1; view.zt = 1; }
+function clearAll() { for (const o of [...objs]) removeObj(o, false); engine.timing.timeScale = 1; view.zt = 1; }
 
-// ----- object kinds -----
-function spawnBall(x, y, r = 38, color = nextColor()) {
-  const b = Bodies.circle(x, y, r, { restitution: 0.72, friction: 0.02, frictionAir: 0.004, density: 0.0015 });
-  Composite.add(world, b); return addObj({ kind: 'ball', body: b, color });
+function spawnShape(type, x, y, color = nextColor(), k = 1) {
+  const r = BASE() * k;
+  let body, pts = null;
+  if (type === 'circle') body = Bodies.circle(x, y, r, { ...PHYS, restitution: 0.7, friction: 0.05 });
+  else {
+    const raw = SHAPES[type].pts(r), hull = Vertices.hull(raw.map((p) => ({ x: p.x, y: p.y }))), c = Vertices.centre(hull);
+    body = Bodies.fromVertices(x, y, [hull], { ...PHYS });
+    pts = raw.map((p) => ({ x: p.x - c.x, y: p.y - c.y }));
+  }
+  Composite.add(world, body);
+  return addObj({ kind: 'shape', type, name: type, body, pts, a0: body.angle, color });
 }
-function spawnBox(x, y, w = 90, h = 90, color = nextColor()) {
-  const b = Bodies.rectangle(x, y, w, h, { restitution: 0.25, friction: 0.5, chamfer: { radius: 6 } });
-  Composite.add(world, b); return addObj({ kind: 'box', body: b, color });
+function spawnEmoji(word, x, y, color = nextColor(), k = 1) {
+  const r = BASE() * 0.95 * k, body = Bodies.circle(x, y, r, { ...PHYS, restitution: 0.55 });
+  Composite.add(world, body);
+  return addObj({ kind: 'shape', type: 'emoji', name: word, ch: EMOJI[word], body, color });
+}
+const TEXT_FONT = (s) => `700 ${Math.round(s)}px Rajdhani, "Space Grotesk", sans-serif`;
+function spawnText(text, x, y, color = nextColor()) {
+  const T = text.toUpperCase().slice(0, 24), size = BASE() * 1.05;
+  ctx.font = TEXT_FONT(size);
+  const w = ctx.measureText(T).width + size * 0.7, h = size * 1.35;
+  const body = Bodies.rectangle(clamp(x, w / 2 + 6, vw - w / 2 - 6), y, w, h, { ...PHYS, chamfer: { radius: 10 } });
+  Composite.add(world, body);
+  return addObj({ kind: 'shape', type: 'text', name: 'text', text: T, body, color, size });
 }
 function resample(pts, step) {
   const out = [pts[0]]; let acc = 0;
@@ -223,10 +315,6 @@ function resample(pts, step) {
   if (d2(out[out.length - 1], pts[pts.length - 1]) > step * 0.4) out.push(pts[pts.length - 1]);
   return out;
 }
-function spawnTriangle(x, y, r = 50, color = nextColor()) {
-  const b = Bodies.polygon(x, y, 3, r, { restitution: 0.25, friction: 0.5, angle: -Math.PI / 2 });
-  Composite.add(world, b); return addObj({ kind: 'box', body: b, color });
-}
 function spawnRope(pts, color = nextColor()) {
   const step = 16, P = resample(pts, step), g = Body.nextGroup(true);
   const nodes = P.map((p) => Bodies.circle(p.x, p.y, 6, { collisionFilter: { group: g }, frictionAir: 0.02, density: 0.002 }));
@@ -234,75 +322,140 @@ function spawnRope(pts, color = nextColor()) {
   for (let i = 0; i < nodes.length - 1; i++) cons.push(Constraint.create({ bodyA: nodes[i], bodyB: nodes[i + 1], length: step, stiffness: 0.95, damping: 0.05 }));
   const pin = Constraint.create({ pointA: { x: P[0].x, y: P[0].y }, bodyB: nodes[0], length: 0, stiffness: 1 });
   Composite.add(world, [...nodes, ...cons, pin]);
-  return addObj({ kind: 'rope', nodes, cons, pin, color });
+  return addObj({ kind: 'rope', name: 'rope', nodes, cons, pin, color });
 }
+function spawnRopeAt(p, color) {
+  const L = clamp(FLOOR() - p.y - 30, 90, vh * 0.38), pts = [];
+  for (let i = 0; i <= 16; i++) pts.push({ x: p.x, y: p.y + (L * i) / 16 });
+  return spawnRope(pts, color);
+}
+function carSize() { const W = clamp(vw * 0.17, 120, 190); return { W, H: W * 0.2, R: W * 0.14 }; }
 function spawnCar(x, y, color = nextColor()) {
-  const g = Body.nextGroup(true), W = clamp(vw * 0.26, 140, 210), H = W * 0.18, R = W * 0.133;
-  const chassis = Bodies.rectangle(x, y, W, H, { collisionFilter: { group: g }, chamfer: { radius: 12 }, density: 0.002, friction: 0.5 });
+  const g = Body.nextGroup(true), { W, H, R } = carSize();
+  x = clamp(x, W / 2 + 10, vw - W / 2 - 10); y = clamp(y, TOP() + H * 1.6 + 6, FLOOR() - H * 0.6 - R - 8);
+  const chassis = Bodies.rectangle(x, y, W, H, { collisionFilter: { group: g }, chamfer: { radius: 10 }, density: 0.002, friction: 0.5 });
   const wheels = [-1, 1].map((s) => Bodies.circle(x + s * W * 0.32, y + H * 0.6, R, { collisionFilter: { group: g }, friction: 0.95, density: 0.0012, restitution: 0.1 }));
   const axles = wheels.map((w, i) => Constraint.create({ bodyA: chassis, pointA: { x: (i ? 1 : -1) * W * 0.32, y: H * 0.6 }, bodyB: w, length: 0, stiffness: 0.5, damping: 0.1 }));
   Composite.add(world, [chassis, ...wheels, ...axles]);
-  return addObj({ kind: 'car', chassis, wheels, axles, color, drive: 0, W, H });
+  return addObj({ kind: 'car', name: 'car', chassis, wheels, axles, color, drive: 0, W, H });
 }
-function spawnSketch(pts, color) {
-  let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= pts.length; cy /= pts.length;
-  return addObj({ kind: 'sketch', pts: pts.map((p) => ({ x: p.x - cx, y: p.y - cy })), x: cx, y: cy, s: 1, color });
+const isSpawnTool = (t) => !!SHAPES[t] || t === 'rope' || t === 'car' || t.startsWith('e:');
+function placeable(p) { const m = BASE() * 1.4; return { x: clamp(p.x, m, vw - m), y: clamp(p.y, TOP() + m, FLOOR() - m) }; }
+function spawnTool(t, p, color, k = 1) {
+  const q = placeable(p);
+  if (SHAPES[t]) return spawnShape(t, q.x, q.y, color, k);
+  if (t === 'rope') return spawnRopeAt(q, color);
+  if (t === 'car') return spawnCar(q.x, q.y, color);
+  if (t.startsWith('e:')) return spawnEmoji(t.slice(2), q.x, q.y, color, k);
+  return null;
 }
-const sketchWorld = (o) => o.pts.map((p) => ({ x: o.x + p.x * o.s, y: o.y + p.y * o.s }));
-function makeSolid(o) {
-  const W = resample(sketchWorld(o), 12);
-  const parts = [];
-  for (let i = 0; i < W.length - 1; i++) {
-    const a = W[i], b = W[i + 1], len = d2(a, b); if (len < 1) continue;
-    parts.push(Bodies.rectangle((a.x + b.x) / 2, (a.y + b.y) / 2, len + 6, 9, { angle: Math.atan2(b.y - a.y, b.x - a.x) }));
-  }
-  if (!parts.length) return;
-  const body = parts.length === 1 ? parts[0] : Body.create({ parts });
-  Body.set(body, { friction: 0.5, restitution: 0.2 });
-  Composite.add(world, body);
-  Object.assign(o, { kind: 'solid', body, pts: W.map((p) => ({ x: p.x - body.position.x, y: p.y - body.position.y })), a0: body.angle });
-  const c = center(o); burst(c.x, c.y, o.color, 20);
+function grabHit(o) {
+  if (o.kind === 'rope') return { o, node: 0 };
+  if (o.kind === 'car') return { o, body: o.chassis };
+  return { o, body: o.body };
 }
-function sketchToRope(o) { const pts = sketchWorld(o); const col = o.color; removeObj(o, false); return spawnRope(pts, col); }
-
 function center(o) {
-  if (o.kind === 'sketch') return { x: o.x, y: o.y };
   if (o.kind === 'rope') return o.nodes[o.nodes.length >> 1].position;
   if (o.kind === 'car') return o.chassis.position;
   return o.body.position;
 }
-function solidWorld(o) { const c = Math.cos(o.body.angle - o.a0), s = Math.sin(o.body.angle - o.a0), P = o.body.position; return o.pts.map((p) => ({ x: P.x + p.x * c - p.y * s, y: P.y + p.x * s + p.y * c })); }
+function shapeWorld(o) { const b = o.body, c = Math.cos(b.angle - o.a0), s = Math.sin(b.angle - o.a0), P = b.position; return o.pts.map((p) => ({ x: P.x + p.x * c - p.y * s, y: P.y + p.x * s + p.y * c })); }
 function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy; let t = l ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); }
-function polyDist(p, pts) { let m = Infinity; for (let i = 0; i < pts.length - 1; i++) m = Math.min(m, segDist(p, pts[i], pts[i + 1])); return m; }
+function ringDist(p, V) { let m = Infinity; for (let i = 0; i < V.length; i++) m = Math.min(m, segDist(p, V[i], V[(i + 1) % V.length])); return m; }
+const bodyDist = (p, b) => (b.circleRadius ? Math.max(0, d2(p, b.position) - b.circleRadius) : Vertices.contains(b.vertices, p) ? 0 : ringDist(p, b.vertices));
 
-// what is under a point (world coords)? returns {o, body?, node?}
-function pick(p) {
-  let best = null, bd = 28;
+// what is under a point (world coords)? newest first. returns {o, body?, node?}
+function pick(p, tol = 22) {
+  let best = null, bd = tol;
   const consider = (d, hit) => { if (d < bd) { bd = d; best = hit; } };
-  for (const o of objs) {
-    if (o.kind === 'ball') consider(Math.max(0, d2(p, o.body.position) - o.body.circleRadius), { o, body: o.body });
-    else if (o.kind === 'box') consider(Vertices.contains(o.body.vertices, p) ? 0 : 99, { o, body: o.body });
-    else if (o.kind === 'sketch') consider(polyDist(p, sketchWorld(o)), { o });
-    else if (o.kind === 'solid') consider(polyDist(p, solidWorld(o)), { o, body: o.body });
-    else if (o.kind === 'rope') o.nodes.forEach((n, i) => consider(d2(p, n.position), { o, body: n, node: i }));
-    else if (o.kind === 'car') {
-      consider(Vertices.contains(o.chassis.vertices, p) ? 0 : 99, { o, body: o.chassis });
-      for (const w of o.wheels) consider(Math.max(0, d2(p, w.position) - w.circleRadius), { o, body: w });
-    }
+  for (let i = objs.length - 1; i >= 0; i--) {
+    const o = objs[i];
+    if (o.kind === 'shape') consider(bodyDist(p, o.body), { o, body: o.body });
+    else if (o.kind === 'rope') o.nodes.forEach((n, j) => consider(Math.max(0, d2(p, n.position) - 6), { o, body: n, node: j }));
+    else if (o.kind === 'car') { consider(bodyDist(p, o.chassis), { o, body: o.chassis }); for (const w of o.wheels) consider(bodyDist(p, w), { o, body: w }); }
   }
   return best;
 }
 function scaleObj(o, f) {
-  const k = clamp(o.k * f, 0.2, 6); f = k / o.k; if (Math.abs(f - 1) < 1e-4) return; o.k = k;
-  if (o.kind === 'sketch') o.s *= f;
-  else if (o.kind === 'ball' || o.kind === 'box') Body.scale(o.body, f, f);
-  else if (o.kind === 'solid') { Body.scale(o.body, f, f); o.pts = o.pts.map((p) => ({ x: p.x * f, y: p.y * f })); }
+  if (o.kind !== 'shape') return;
+  const k = clamp(o.k * f, 0.25, 6); f = k / o.k; if (Math.abs(f - 1) < 1e-4) return; o.k = k;
+  Body.scale(o.body, f, f);
+  if (o.pts) o.pts = o.pts.map((p) => ({ x: p.x * f, y: p.y * f }));
 }
-
-// ----- particles -----
 function burst(x, y, color, n) {
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 260; particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.5, t: 0, color }); }
 }
+
+// ================= toolbar (point at it and hold, or click) =================
+const ICONS = {
+  move: '<path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
+  circle: '<circle cx="12" cy="12" r="8"/>',
+  square: '<rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/>',
+  triangle: '<path d="M12 4.5 20 19H4z"/>',
+  star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  hexagon: '<path d="m12 3 7.8 4.5v9L12 21l-7.8-4.5v-9z"/>',
+  diamond: '<path d="m12 3 7 9-7 9-7-9z"/>',
+  line: '<path d="M4 17 20 7" stroke-width="3"/>',
+  rope: '<circle cx="12" cy="4" r="1.6"/><path d="M12 5.6c0 2.4-3 3-3 5.2s3 2.8 3 5-3 2.8-3 4.6"/>',
+  car: '<path d="M3 15.5h18v-3l-3.2-1.2L15.6 7H8.4l-2.2 4.3L3 12.5z"/><circle cx="7.5" cy="16.5" r="2" fill="#02060c"/><circle cx="16.5" cy="16.5" r="2" fill="#02060c"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  back: '<path d="M15 5 8 12l7 7"/>',
+  gravity: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+  eraser: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+};
+const LABELS = { move: 'Move', rope: 'Rope', car: 'Car', more: 'More', back: 'Shapes', gravity: 'Gravity', eraser: 'Eraser' };
+const toolLabel = (t) => (t.startsWith('e:') ? t.slice(2) : SHAPES[t] ? SHAPES[t].label : LABELS[t] || t);
+let tool = 'circle', page = 0;
+function buildBar() {
+  const items = ['move', ...(page ? THINGS.map((w) => 'e:' + w) : SHAPE_TOOLS), page ? 'back' : 'more', 'gravity', 'eraser'];
+  bar.textContent = '';
+  for (const t of items) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.dataset.t = t;
+    if (t === 'eraser') b.classList.add('del');
+    const icon = t.startsWith('e:') ? `<i class="em" aria-hidden="true">${EMOJI[t.slice(2)]}</i>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>`;
+    b.innerHTML = `${icon}<span>${toolLabel(t)}</span>`;
+    b.onclick = () => pressTool(t);
+    bar.append(b);
+  }
+  syncBar(); relayout();
+}
+function pressTool(t) {
+  if (t === 'more' || t === 'back') { page = t === 'more' ? 1 : 0; buildBar(); flashHint(page ? 'More things · hold on one to pick it' : 'Shapes'); return; }
+  if (t === 'gravity') { setGravity(engine.gravity.y ? 0 : 1); flashHint(engine.gravity.y ? 'Gravity on · things fall' : 'Float · things stay where you put them'); return; }
+  setTool(t);
+}
+function setTool(t) {
+  tool = t; syncBar();
+  flashHint(t === 'eraser' ? 'Eraser · pinch a shape to delete it' : t === 'move' ? 'Move · pinch anything to grab and throw it' : `${toolLabel(t)} · pinch to place it`);
+}
+function setGravity(g) { engine.gravity.y = g; syncBar(); }
+function syncBar() {
+  for (const b of bar.children) {
+    const t = b.dataset.t, on = t === tool || (t === 'gravity' && engine.gravity.y !== 0);
+    b.classList.toggle('on', on);
+    if (t !== 'more' && t !== 'back') b.setAttribute('aria-pressed', String(on));
+  }
+}
+function barButtonAt(p) {
+  if (!p) return null;
+  for (const { b, r } of barRects) if (p.x >= r.left - 4 && p.x <= r.right + 4 && p.y >= r.top - 4 && p.y <= r.bottom + 4) return b;
+  return null;
+}
+const inBar = (p) => !!p && barRects.length > 0 && p.y < barBox.bottom + 10 && p.x > barBox.left - 16 && p.x < barBox.right + 16;
+const trashBtn = () => [...bar.children].find((b) => b.dataset.t === 'eraser');
+const overTrash = (h) => { const t = trashBtn(); return !!t && (barButtonAt(h.cur) === t || (!h.isMouse && barButtonAt(h.tip) === t)); };
+const DWELL = 0.55;
+const slotOf = (b) => (b ? [...bar.children].indexOf(b) : -1);
+function dwell(h, btn, dt) {
+  if (h.dLock != null) { if (!btn || slotOf(btn) !== h.dLock) h.dLock = null; else return; }
+  if (btn !== h.dBtn) { if (h.dBtn) h.dBtn.style.setProperty('--p', 0); h.dBtn = btn; h.dT = 0; }
+  if (!btn) return;
+  h.dT += dt; btn.style.setProperty('--p', Math.min(1, h.dT / DWELL).toFixed(3));
+  if (h.dT >= DWELL) { btn.style.setProperty('--p', 0); h.dLock = slotOf(btn); h.dBtn = null; h.dT = 0; btn.click(); }
+}
+let hintMsg = '', hintUntil = 0;
+function flashHint(msg) { hintMsg = msg; hintUntil = performance.now() + 2200; const el = $('hint'); el.textContent = msg; el.style.opacity = 1; }
 
 // ================= Rovi: voice in & out =================
 const youLine = $('youLine'), rvLine = $('rvLine');
@@ -312,6 +465,7 @@ function log(who, text) {
   el.innerHTML = ''; const b = document.createElement('b'); b.textContent = who === 'you' ? 'YOU' : 'ROVI'; el.append(b, document.createTextNode(text));
   el.style.opacity = 1; fadeT = performance.now();
 }
+const note = (text) => log('rovi', text); // on screen only, for things that happen often
 let voices = [];
 const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch {} };
 try { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); } catch {}
@@ -373,30 +527,71 @@ function startListening() {
 function stopListening() { wantListen = false; try { rec && rec.stop(); } catch {} updateMic(); }
 $('mic').onclick = () => (wantListen ? stopListening() : startListening());
 
-const WAKE = /^(hey |hi |ok |okay )?(rovi|robi|rovy|roby|roavi|rovee|rovie|ravi|ruby|robbie|roby|groovy|movie)\b[ ,.!]*/;
+const WAKE = /^(hey |hi |ok |okay )?(rovi|robi|rovy|roby|roavi|rovee|rovie|ravi|ruby|robbie|groovy|movie)\b[ ,.!]*/;
 function heard(raw, typed) {
   let t = raw.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return;
   let woke = false; const m = t.match(WAKE);
   if (m) { woke = true; t = t.slice(m[0].length).trim(); }
   if (!t) { log('you', raw); say('Yes, Rohit?'); return; }
-  const reply = command(t);
+  const reply = command(t, woke || typed);
   if (reply) { log('you', raw); say(reply); }
   else if (woke || typed) { log('you', raw); say("Sorry, I didn't get that. Say help to hear what I can do."); }
 }
-function spawnPoint(r = 40) {
-  const h = allHands().find((x) => x.visible !== false && x.tipW);
-  const p = h ? { ...h.tipW } : { x: vw / 2 + (Math.random() - 0.5) * 120, y: vh * 0.32 };
-  p.y = Math.min(p.y, FLOOR() - r - 10); p.x = clamp(p.x, r + 10, vw - r - 10);
-  return p;
+function handPoint() {
+  const h = allHands().find((x) => x.visible !== false && x.curW && !x.onBar && !x.isMouse);
+  return h ? { ...h.curW } : { x: vw / 2 + (Math.random() - 0.5) * 160, y: TOP() + (FLOOR() - TOP()) * 0.4 };
 }
-function command(t) {
+const NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, couple: 2, few: 3, many: 8, lots: 8 };
+const FILLER = new Set(['a', 'an', 'the', 'some', 'please', 'and', 'of', 'me', 'us', 'for', 'to', 'with', 'new', 'another', 'more', 'lot', 'can', 'you', 'i', 'my', 'here', 'there', 'now', 'just', 'one', 'in']);
+const VERBS = new Set(['make', 'create', 'add', 'give', 'build', 'spawn', 'put', 'place', 'draw', 'show', 'bring', 'want', 'need', 'get', 'drop', 'throw', 'generate', 'write', 'type', 'spell', 'banao', 'bana']);
+const SIZES = { big: 1.7, bigger: 1.7, huge: 2.4, giant: 2.6, large: 1.7, small: 0.65, tiny: 0.45, little: 0.6, mini: 0.55 };
+const PRONOUNS = new Set(['it', 'this', 'that', 'them', 'these', 'those']);
+function nounOf(w) {
+  for (const [t, list] of Object.entries(SHAPE_WORDS)) if (list.includes(w)) return t;
+  const cands = [w, w.endsWith('ies') ? w.slice(0, -3) + 'y' : '', w.endsWith('es') ? w.slice(0, -2) : '', w.endsWith('s') ? w.slice(0, -1) : ''];
+  for (const c of cands) {
+    if (!c) continue;
+    for (const [t, list] of Object.entries(SHAPE_WORDS)) if (list.includes(c)) return t;
+    if (EMOJI[c]) return 'e:' + c;
+  }
+  return null;
+}
+function parse(t) {
+  const W = t.split(' ').filter(Boolean);
+  const out = { verb: null, n: 1, k: 1, color: null, rest: [], nouns: [] };
+  for (const w of W) {
+    if (!out.verb && VERBS.has(w)) { out.verb = w; continue; }
+    if (COLORS[w]) { out.color = out.color || w; continue; }
+    if (/^\d+$/.test(w)) { out.n = clamp(parseInt(w, 10), 1, 12); continue; }
+    if (NUMS[w]) { out.n = NUMS[w]; continue; }
+    if (SIZES[w]) { out.k = SIZES[w]; continue; }
+    if (FILLER.has(w)) continue;
+    out.rest.push(w);
+    const nn = nounOf(w); if (nn) out.nouns.push(nn);
+  }
+  return out;
+}
+const nameOfTool = (t) => (t.startsWith('e:') ? t.slice(2) : t);
+const plural = (w, n) => (n === 1 ? w : /(s|sh|ch|x)$/.test(w) ? w + 'es' : w + 's');
+function spawnMany(t, n, color, k) {
+  const p0 = handPoint(); let made = 0;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, rr = n === 1 ? 0 : BASE() * (1.6 + n * 0.25);
+    const o = spawnTool(t, { x: p0.x + Math.cos(a) * rr, y: p0.y + Math.sin(a) * rr }, color ? COLORS[color] : undefined, k);
+    if (o) made++;
+  }
+  return made;
+}
+function namesMatch(o, tool) { return o.name === nameOfTool(tool); }
+function command(t, direct) {
   const has = (...w) => w.some((x) => new RegExp('\\b' + x + '\\b').test(t));
+  const P = parse(t);
   const sel = selected && objs.includes(selected) ? selected : null;
-  const colorWord = Object.keys(COLORS).find((c) => has(c));
+  const colorWord = P.color;
   const cars = objs.filter((o) => o.kind === 'car');
   const car = sel && sel.kind === 'car' ? sel : cars[cars.length - 1];
-  const named = (o) => (o.kind === 'sketch' ? 'drawing' : o.kind);
+  const named = (o) => (o.type === 'text' ? 'text' : o.name);
 
   if (has('zoom')) {
     if (has('out')) { view.zt = clamp(view.zt / 1.3, 0.4, 3); return 'Zooming out.'; }
@@ -405,50 +600,66 @@ function command(t) {
   }
   if (has('clear', 'clean', 'reset', 'wipe')) { clearAll(); return 'All clear.'; }
   if (has('undo')) { const o = objs[objs.length - 1]; if (!o) return 'Nothing to undo.'; removeObj(o); return 'Undone.'; }
-  if (has('delete', 'remove', 'destroy', 'erase', 'trash')) { if (!sel) return 'Nothing selected. Grab something first.'; const n = named(sel); removeObj(sel); return `Deleted the ${n}.`; }
+  if (has('eraser', 'rubber')) { setTool('eraser'); return 'Eraser on. Pinch a shape to delete it.'; }
+  if (has('delete', 'remove', 'destroy', 'erase', 'trash', 'hatao')) {
+    if (!objs.length) return 'Nothing to delete.';
+    const noun = P.nouns[0];
+    if (noun) {
+      const list = objs.filter((o) => namesMatch(o, noun)); if (!list.length) return `There's no ${nameOfTool(noun)} here.`;
+      if (has('all', 'every')) { list.forEach((o) => removeObj(o)); return `Deleted all ${plural(nameOfTool(noun), 2)}.`; }
+      const o = list[list.length - 1]; removeObj(o); return `Deleted the ${named(o)}.`;
+    }
+    if (has('all', 'everything')) { clearAll(); return 'All clear.'; }
+    const h = allHands().find((x) => x.visible !== false && x.hover);
+    const o = (h && h.hover.o) || sel || objs[objs.length - 1];
+    const n = named(o); removeObj(o); return `Deleted the ${n}.`;
+  }
   if (has('gravity', 'float', 'floating', 'weightless', 'space')) {
-    if (has('reverse', 'flip', 'upside', 'invert')) { engine.gravity.y = -1; return 'Gravity reversed.'; }
-    if (has('zero', 'no', 'off', 'float', 'floating', 'weightless', 'space')) { engine.gravity.y = 0; return 'Zero gravity.'; }
-    if (has('low', 'moon')) { engine.gravity.y = 0.25; return 'Moon gravity.'; }
-    engine.gravity.y = 1; return 'Gravity back on.';
+    if (has('zero', 'no', 'off', 'float', 'floating', 'weightless', 'space')) { setGravity(0); return 'Float mode.'; }
+    if (has('low', 'moon')) { setGravity(0.25); return 'Moon gravity.'; }
+    setGravity(1); return 'Gravity on.';
   }
   if (has('slow', 'slowly', 'slower')) { engine.timing.timeScale = 0.25; return 'Slow motion.'; }
   if (has('freeze', 'pause')) { engine.timing.timeScale = 0; return 'Frozen.'; }
   if (has('normal speed', 'speed up', 'faster', 'resume', 'unfreeze', 'real time', 'play')) { engine.timing.timeScale = 1; return 'Normal speed.'; }
   if (has('explode', 'boom', 'blast', 'scatter', 'bang')) {
-    const c = { x: vw / 2, y: FLOOR() };
-    for (const b of Composite.allBodies(world)) { if (b.isStatic) continue; const dx = b.position.x - c.x, dy = b.position.y - c.y, l = Math.hypot(dx, dy) || 1; Body.setVelocity(b, { x: b.velocity.x + (dx / l) * 18, y: b.velocity.y + (dy / l) * 18 - 6 }); }
-    burst(c.x, c.y - 40, '#ffb547', 60); return 'Boom.';
+    const c = { x: vw / 2, y: (TOP() + FLOOR()) / 2 };
+    for (const b of Composite.allBodies(world)) { if (b.isStatic) continue; const dx = b.position.x - c.x, dy = b.position.y - c.y, l = Math.hypot(dx, dy) || 1; Body.setVelocity(b, { x: b.velocity.x + (dx / l) * 18, y: b.velocity.y + (dy / l) * 18 - 4 }); }
+    burst(c.x, c.y, '#ffb547', 60); return 'Boom.';
   }
-  if (colorWord && (has('paint', 'colour', 'color', 'turn', 'change', 'it', 'this', 'that'))) {
-    if (has('ink', 'pen', 'brush', 'draw', 'drawing colour', 'drawing color') && !has('it', 'this', 'that')) { ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
-    if (!sel) { ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
+  if (colorWord && !P.nouns.length && has('paint', 'colour', 'color', 'turn', 'change', 'it', 'this', 'that', 'make')) {
+    if (!sel) return 'Make something first.';
     sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`;
   }
-  if (has('drive', 'go', 'forward', 'accelerate')) { if (!car) return 'Make a car first.'; car.drive = 1; return 'Driving.'; }
-  if (has('reverse', 'backward', 'backwards')) { if (!car) return 'Make a car first.'; car.drive = -1; return 'Reversing.'; }
+  if (has('drive', 'forward', 'accelerate')) { if (!car) return 'Make a car first.'; if (!engine.gravity.y) setGravity(1); car.drive = 1; return 'Driving.'; }
+  if (has('reverse', 'backward', 'backwards')) { if (!car) return 'Make a car first.'; if (!engine.gravity.y) setGravity(1); car.drive = -1; return 'Reversing.'; }
   if (has('stop', 'brake', 'halt')) { if (!cars.length) return 'Nothing to stop.'; cars.forEach((c) => (c.drive = 0)); return 'Stopped.'; }
-  if (has('car', 'vehicle', 'truck')) { const p = spawnPoint(60); spawnCar(clamp(p.x, 140, vw - 140), Math.min(p.y, FLOOR() - 90), colorWord ? COLORS[colorWord] : undefined); return 'Car ready.'; }
-  if (has('rope', 'chain', 'string', 'swing')) {
-    if (sel && sel.kind === 'sketch') { sketchToRope(sel); return 'Your drawing is a rope now.'; }
-    const p = spawnPoint(); const top = { x: p.x, y: 40 }, pts = [];
-    for (let i = 0; i <= 20; i++) pts.push({ x: top.x, y: top.y + (vh * 0.42 * i) / 20 });
-    spawnRope(pts, colorWord ? COLORS[colorWord] : undefined); return 'Rope ready.';
+  // make anything
+  const writing = P.verb === 'write' || P.verb === 'type' || P.verb === 'spell';
+  if (!writing && P.nouns.length && (P.verb || P.rest.length <= 2)) {
+    const tl = P.nouns[0], n = tl === 'car' || tl === 'rope' ? Math.min(P.n, 3) : P.n;
+    const made = spawnMany(tl, n, colorWord, P.k);
+    if (!made) return null;
+    const w = tl.startsWith('e:') ? tl.slice(2) : (SHAPES[tl] ? SHAPES[tl].label.toLowerCase() : tl);
+    return made === 1 ? `${/^[aeiou]/.test(w) ? 'An' : 'A'} ${colorWord ? colorWord + ' ' : ''}${w}.` : `${made} ${colorWord ? colorWord + ' ' : ''}${plural(w, made)}.`;
   }
-  if (has('ball', 'balls', 'sphere', 'circle', 'bubble')) { const p = spawnPoint(); spawnBall(p.x, p.y, 38, colorWord ? COLORS[colorWord] : undefined); return colorWord ? `A ${colorWord} ball.` : 'Ball ready.'; }
-  if (has('box', 'cube', 'square', 'block', 'crate')) { const p = spawnPoint(50); spawnBox(p.x, p.y, 90, 90, colorWord ? COLORS[colorWord] : undefined); return 'Box ready.'; }
-  if (has('real', 'solid', 'drop', 'fall', 'physics', 'physical', 'alive')) {
-    const s = sel && sel.kind === 'sketch' ? sel : [...objs].reverse().find((o) => o.kind === 'sketch');
-    if (!s) return 'Draw something first, then say make it real.'; makeSolid(s); select(s); return "It's real now.";
-  }
-  if (has('bigger', 'larger', 'grow', 'enlarge', 'increase', 'huge', 'big')) { if (!sel) return 'Grab something first.'; scaleObj(sel, 1.4); return 'Bigger.'; }
-  if (has('smaller', 'shrink', 'reduce', 'tiny', 'decrease', 'small')) { if (!sel) return 'Grab something first.'; scaleObj(sel, 0.7); return 'Smaller.'; }
-  if (has('spin', 'rotate', 'twirl', 'turn')) { const b = sel && (sel.body || sel.chassis); if (!b) return 'Grab something that can spin.'; Body.setAngularVelocity(b, 0.45); return 'Spinning.'; }
-  if (colorWord) { if (sel) { sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`; } ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
+  if (has('bigger', 'larger', 'grow', 'enlarge', 'increase', 'huge', 'big')) { if (!sel) return 'Make something first.'; if (sel.kind !== 'shape') return "That one can't change size."; scaleObj(sel, 1.4); return 'Bigger.'; }
+  if (has('smaller', 'shrink', 'reduce', 'tiny', 'decrease', 'small')) { if (!sel) return 'Make something first.'; if (sel.kind !== 'shape') return "That one can't change size."; scaleObj(sel, 0.7); return 'Smaller.'; }
+  if (has('spin', 'rotate', 'twirl', 'turn')) { const b = sel && (sel.body || sel.chassis); if (!b) return 'Make something that can spin.'; Body.setAngularVelocity(b, 0.45); return 'Spinning.'; }
+  if (colorWord && sel && !P.rest.length) { sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`; }
   if (has('who are you', 'your name', 'what are you')) return "I'm Rovi, designed by Rohit for Rohit Verse.";
-  if (has('help', 'what can you do', 'commands')) { $('start').classList.remove('hide'); return 'Point to draw, pinch to grab. Say ball, box, rope, car, drive, slow motion, zero gravity, explode, bigger, red, or clear.'; }
+  if (has('help', 'what can you do', 'commands')) { $('start').classList.remove('hide'); return 'Pick a shape at the top and pinch to place it. Or ask me for anything, like a rocket, a dog, or five stars.'; }
   if (has('thank', 'thanks', 'shukriya', 'dhanyavad')) return 'Anytime, Rohit.';
   if (has('hello', 'hi', 'hey', 'namaste')) return "I'm here, Rohit. What shall we build?";
+  // anything else you ask me to make or write becomes glowing words you can grab and throw
+  if (P.verb && (writing || ['make', 'create', 'add', 'build', 'spawn', 'generate'].includes(P.verb)) && (writing || direct || t.startsWith(P.verb))) {
+    let rest = writing ? t.split(' ').slice(t.split(' ').indexOf(P.verb) + 1).filter((w) => !COLORS[w] && !['a', 'an', 'the', 'in'].includes(w)) : P.rest;
+    rest = rest.filter((w) => !PRONOUNS.has(w));
+    if (rest.length && rest.length <= 5 && (writing || !P.rest.some((w) => PRONOUNS.has(w)))) {
+      const p = handPoint(); spawnText(rest.join(' '), p.x, clamp(p.y, TOP() + 50, FLOOR() - 50), colorWord ? COLORS[colorWord] : undefined);
+      return writing ? 'Written.' : 'Here it is.';
+    }
+  }
   return null;
 }
 $('cmd').onsubmit = (e) => { e.preventDefault(); const v = $('cmdIn').value.trim(); if (v) heard(v, true); $('cmdIn').value = ''; $('cmdIn').blur(); };
@@ -456,7 +667,6 @@ $('cmd').onsubmit = (e) => { e.preventDefault(); const v = $('cmdIn').value.trim
 // ================= hands =================
 const PALM = [0, 5, 9, 13, 17];
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const FINGERS = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]];
 let hands = [], mirror = true, facing = 'user', stream = null, landmarker = null;
 const diag = { delegate: '-', frames: 0, withHands: 0, errors: 0, lastErr: '', fps: 0, t0: 0 };
 const v3 = (a, b) => ({ x: b.x - a.x, y: b.y - a.y, z: b.z - a.z });
@@ -469,8 +679,8 @@ function camToScreen(lm) {
 class Hand {
   constructor() {
     this.f = Array.from({ length: 42 }, () => new OneEuro(1.2, 0.012, 1));
-    this.pinch = false; this.pc = 0; this.point = false; this.ptc = 0; this.ratio = 1;
-    this.grab = null; this.stroke = null; this.t = 0; this.seen = 0;
+    this.pinch = false; this.pc = 0; this.ratio = 1;
+    this.grab = null; this.t = 0; this.seen = 0;
   }
   update(lm, w, now) {
     const dt = this.t ? clamp((now - this.t) / 1000, 1 / 240, 0.2) : 1 / 30; this.t = this.seen = now;
@@ -479,10 +689,6 @@ class Hand {
     this.ratio = dist3(w[4], w[8]) / palmLen;
     const wantP = this.pinch ? this.ratio < 0.42 : this.ratio < 0.3;
     if (wantP !== this.pinch) { if (++this.pc >= 2) { this.pinch = wantP; this.pc = 0; if (wantP) this.justPinched = true; } } else this.pc = 0;
-    // which fingers are straight?
-    const ext = FINGERS.map(([m, p, t]) => { const u = v3(w[m], w[p]), v = v3(w[p], w[t]); const cos = (u.x * v.x + u.y * v.y + u.z * v.z) / ((len3(u) * len3(v)) || 1); return cos > 0.6 && dist3(w[t], w[0]) > dist3(w[p], w[0]) * 1.12; });
-    const wantPt = ext[0] && !ext[1] && !ext[2] && !ext[3] && !this.pinch;
-    if (wantPt !== this.point) { if (++this.ptc >= (wantPt ? 3 : 4)) { this.point = wantPt; this.ptc = 0; } } else this.ptc = 0;
     this.tip = this.pts[8];
     this.cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
     let cx = 0, cy = 0; for (const i of PALM) { cx += this.pts[i].x / 5; cy += this.pts[i].y / 5; }
@@ -524,128 +730,117 @@ async function switchToCPU() {
   try { const old = landmarker; landmarker = null; landmarker = await loadModel('CPU'); try { old && old.close(); } catch {} diag.errors = 0; say('Switched hand tracking to safe mode.'); } catch (e) { diag.lastErr = 'CPU fallback failed: ' + e.message; }
 }
 
-// mouse / touch acts like a hand: press on something to grab it, press on empty space to draw
-const mouse = { visible: false, pinch: false, point: false, grab: null, stroke: null, isMouse: true };
+// mouse / touch acts like a pinching hand: press to place (or grab what's there), drag to move
+const mouse = { visible: false, pinch: false, grab: null, isMouse: true };
+const mouseHover = { on: false, x: 0, y: 0 };
 addEventListener('pointerdown', (e) => {
   if (e.target !== cv || mouse.visible) return;
-  const p = { x: e.clientX, y: e.clientY }; Object.assign(mouse, { visible: true, cur: p, tip: p, pid: e.pointerId });
-  if (pick(toWorld(p))) { mouse.pinch = true; mouse.justPinched = true; } else mouse.point = true;
+  const p = { x: e.clientX, y: e.clientY }; Object.assign(mouse, { visible: true, cur: p, tip: p, pid: e.pointerId, pinch: true, justPinched: true });
 });
-addEventListener('pointermove', (e) => { if (mouse.visible && e.pointerId === mouse.pid) { mouse.cur = mouse.tip = { x: e.clientX, y: e.clientY }; } });
-const mUp = (e) => { if (mouse.visible && e.pointerId === mouse.pid) { mouse.pinch = mouse.point = false; mouse.release = true; } };
+addEventListener('pointermove', (e) => {
+  if (mouse.visible && e.pointerId === mouse.pid) mouse.cur = mouse.tip = { x: e.clientX, y: e.clientY };
+  if (e.pointerType === 'mouse') Object.assign(mouseHover, { on: e.target === cv, x: e.clientX, y: e.clientY });
+});
+const mUp = (e) => { if (mouse.visible && e.pointerId === mouse.pid) { mouse.pinch = false; mouse.release = true; } };
 addEventListener('pointerup', mUp); addEventListener('pointercancel', mUp);
+document.addEventListener('pointerleave', () => (mouseHover.on = false));
 addEventListener('wheel', (e) => { if (e.target === cv) view.zt = clamp(view.zt * Math.exp(-e.deltaY * 0.001), 0.4, 3); }, { passive: true });
 
 // ================= demo (scripted hand + commands) =================
 let demo = null;
+const btnAt = (t) => () => { const b = [...bar.children].find((x) => x.dataset.t === t); if (!b) return { x: vw / 2, y: 40 }; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const objAt = (name) => () => { const o = [...objs].reverse().find((x) => x.name === name); return o ? { ...center(o) } : { x: vw * 0.5, y: vh * 0.5 }; };
 function demoScript() {
-  const K = []; const P = (fx, fy) => () => ({ x: vw * fx, y: vh * fy });
-  K.push({ t: 0, p: P(0.2, 1.1), pose: 'hidden' }, { t: 1.2, p: P(0.22, 0.28), pose: 'idle' });
-  for (let i = 0; i <= 12; i++) K.push({ t: 1.5 + i * 0.15, p: P(0.22 + 0.033 * i, 0.27 + Math.sin(i * 0.9) * 0.04), pose: 'point', lin: true });
-  K.push({ t: 3.32, p: P(0.62, 0.27 + Math.sin(12 * 0.9) * 0.04), pose: 'idle' }, { t: 3.5, p: P(0.62, 0.3), pose: 'idle' }, { t: 4.4, p: () => ({ x: vw * 0.8 + Math.min(vw, vh) * 0.075, y: vh * 0.45 }), pose: 'idle' });
-  for (let i = 0; i <= 16; i++) { const a = (i / 16) * (Math.PI * 2 + 0.25); K.push({ t: 4.7 + i * 0.1, p: () => { const r = Math.min(vw, vh) * 0.075; return { x: vw * 0.8 + Math.cos(a) * r, y: vh * 0.45 + Math.sin(a) * r }; }, pose: 'point', lin: true }); }
-  const ball = () => { const b = [...objs].reverse().find((o) => o.kind === 'ball'); return b ? { ...b.body.position } : { x: vw * 0.8, y: vh * 0.6 }; };
-  K.push({ t: 6.32, p: () => { const r = Math.min(vw, vh) * 0.075, a = Math.PI * 2 + 0.25; return { x: vw * 0.8 + Math.cos(a) * r, y: vh * 0.45 + Math.sin(a) * r }; }, pose: 'idle' }, { t: 6.8, p: P(0.35, 0.32), pose: 'idle' }, { t: 12.3, p: P(0.7, 0.4), pose: 'idle' }, { t: 12.8, p: ball, pose: 'idle', track: true }, { t: 13.0, p: ball, pose: 'pinch', track: true });
-  K.push({ t: 13.35, p: P(0.42, 0.2), pose: 'idle', lin: true }, { t: 13.4, p: P(0.4, 0.19), pose: 'idle' }, { t: 14.4, p: P(0.3, 1.1), pose: 'hidden' }, { t: 21, p: P(0.2, 1.1), pose: 'hidden' });
-  const C = [[3.9, 'Rovi, make it a rope'], [7.0, 'Rovi, make a car'], [8.2, 'Drive'], [10.0, 'Slow motion'], [11.6, 'Normal speed'], [14.6, 'Zero gravity'], [15.8, 'Explode'], [17.4, 'Gravity on'], [18.6, 'Stop the car'], [20.0, 'Clear']];
-  return { K, C, len: 21 };
+  const P = (fx, fy) => () => ({ x: vw * fx, y: TOP() + (FLOOR() - TOP()) * fy });
+  const K = [{ t: 0, p: () => ({ x: vw * 0.5, y: vh + 80 }), pose: 'hidden' }, { t: 0.7, p: P(0.5, 0.6), pose: 'idle' }];
+  const pickTool = (t, at) => K.push({ t: at, p: btnAt(t), pose: 'idle' }, { t: at + 0.8, p: btnAt(t), pose: 'idle' });
+  const place = (at, p, q) => { K.push({ t: at, p, pose: 'idle' }, { t: at + 0.1, p, pose: 'pinch' }); if (q) K.push({ t: at + 0.9, p: q, pose: 'pinch', lin: true }, { t: at + 1.0, p: q, pose: 'idle' }); else K.push({ t: at + 0.35, p, pose: 'idle' }); };
+  pickTool('circle', 1.4);
+  place(2.8, P(0.2, 0.55)); place(3.6, P(0.32, 0.3));
+  pickTool('star', 4.5);
+  place(5.9, P(0.46, 0.6)); place(6.7, P(0.6, 0.35));
+  pickTool('heart', 7.6);
+  place(9.0, P(0.72, 0.7), P(0.82, 0.3));
+  K.push({ t: 10.6, p: P(0.42, 0.85), pose: 'idle' }, { t: 17.2, p: P(0.42, 0.85), pose: 'idle' });
+  pickTool('eraser', 18.0);
+  K.push({ t: 19.5, p: objAt('rocket'), pose: 'idle', track: true }, { t: 19.6, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 19.85, p: objAt('rocket'), pose: 'idle', track: true });
+  K.push({ t: 20.5, p: objAt('text'), pose: 'idle', track: true }, { t: 20.6, p: objAt('text'), pose: 'pinch', track: true }, { t: 20.85, p: objAt('text'), pose: 'idle', track: true });
+  K.push({ t: 21.4, p: () => ({ x: vw * 0.4, y: vh + 80 }), pose: 'hidden' }, { t: 25, p: () => ({ x: vw * 0.4, y: vh + 80 }), pose: 'hidden' });
+  const C = [[10.9, 'Rovi, make a rocket'], [12.1, 'Make three apples'], [13.4, 'Write Rohit Verse'], [14.6, 'Make a car'], [15.6, 'Drive'], [16.6, 'Slow motion'], [17.6, 'Normal speed'], [21.6, 'Stop the car'], [22.4, 'Explode'], [24.2, 'Clear']];
+  return { K, C, len: 25 };
 }
 class DemoHand {
-  constructor(script) { this.S = script; this.pinch = false; this.point = false; this.grab = null; this.stroke = null; this.seg = ''; this.loop = -1; this.ratio = 0.8; }
+  constructor(script) { this.S = script; this.pinch = false; this.grab = null; this.seg = ''; this.ratio = 0.8; }
   update(T) {
     const { K, len } = this.S, loop = Math.floor(T / len), t = T % len;
     let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++;
     const a = K[i], b = K[i + 1], u0 = clamp((t - a.t) / (b.t - a.t), 0, 1), u = b.lin ? u0 : smooth(u0);
-    if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = this.cur ? { ...this.cur } : a.p(); this.B = b.p(); }
+    if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = this.cur && a.pose !== 'hidden' ? { ...this.cur } : a.p(); this.B = b.p(); }
     if (b.track) this.B = b.p();
     const p = { x: this.A.x + (this.B.x - this.A.x) * u, y: this.A.y + (this.B.y - this.A.y) * u };
     this.cur = this.tip = p; this.palm = { x: p.x, y: p.y + 50 };
     const pose = a.pose; this.visible = pose !== 'hidden';
-    const pin = pose === 'pinch'; if (pin && !this.pinch) this.justPinched = true; this.pinch = pin; this.point = pose === 'point';
+    const pin = pose === 'pinch'; if (pin && !this.pinch) this.justPinched = true; this.pinch = pin;
     this.ratio = pin ? 0.15 : 0.8;
   }
 }
 
 // ================= interaction =================
 const allHands = () => (demo ? [demo.hand] : hands).concat(mouse.visible ? [mouse] : []);
-function inBin(p) { const r = $('bin').getBoundingClientRect(); return r.width && p.x > r.left - 10 && p.x < r.right + 10 && p.y > r.top - 10 && p.y < r.bottom + 10; }
 function startGrab(h, hit) {
   const p = h.curW; h.grab = { o: hit.o }; select(hit.o);
   if (hit.o.kind === 'rope' && hit.node === 0) { h.grab.pin = hit.o.pin; return; } // move where the rope hangs from
   if (hit.body) {
-    const c = Constraint.create({ pointA: { x: p.x, y: p.y }, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, length: 0.01, stiffness: 0.18, damping: 0.08 });
+    const c = Constraint.create({ pointA: { x: p.x, y: p.y }, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, length: 0.01, stiffness: 0.2, damping: 0.08 });
     Composite.add(world, c); h.grab.c = c;
-  } else h.grab.off = { x: hit.o.x - p.x, y: hit.o.y - p.y };
+  }
 }
 function releaseGrab(h, silent) {
   const g = h.grab; if (!g) return; h.grab = null;
   if (g.c) Composite.remove(world, g.c);
-  if (!silent && h.cur && inBin(h.cur)) { removeObj(g.o); say('Deleted.'); }
+  if (!silent && overTrash(h)) { removeObj(g.o); note('Deleted.'); }
 }
-function finishStroke(h) {
-  const pts = h.stroke.pts; const col = h.stroke.color; h.stroke = null;
-  if (pts.length < 3) return;
-  let L = 0; for (let i = 1; i < pts.length; i++) L += d2(pts[i - 1], pts[i]); if (L < 30) return;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-  const diag = Math.hypot(x1 - x0, y1 - y0);
-  const closed = d2(pts[0], pts[pts.length - 1]) < Math.max(30, diag * 0.22) && L > diag * 1.8;
-  if (closed) {
-    let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= pts.length; cy /= pts.length;
-    const rs = pts.map((p) => Math.hypot(p.x - cx, p.y - cy)), mean = rs.reduce((a, b) => a + b, 0) / rs.length;
-    const sd = Math.sqrt(rs.reduce((a, r) => a + (r - mean) ** 2, 0) / rs.length);
-    const w = x1 - x0, hgt = y1 - y0, fill = Math.min(w, hgt) / Math.max(w, hgt), nc = corners(pts);
-    if (nc >= 4 && fill > 0.3) { spawnBox((x0 + x1) / 2, (y0 + y1) / 2, w, hgt, col); say('Box.'); return; }
-    if (nc === 3 && fill > 0.3) { spawnTriangle(cx, cy, mean * 1.25, col); say('Triangle.'); return; }
-    if (sd / mean < 0.24 && mean > 16) { spawnBall(cx, cy, mean, col); say('Ball.'); return; }
-  }
-  spawnSketch(pts, col);
-}
-function corners(pts) { // sharp turns around a closed shape (wraps past the start so the first corner counts)
-  let L = 0; for (let i = 1; i < pts.length; i++) L += d2(pts[i - 1], pts[i]);
-  const step = Math.max(6, L / 40), P = resample(pts, step);
-  while (P.length > 3 && d2(P[0], P[P.length - 1]) < step * 0.8) P.pop();
-  const N = P.length; if (N < 8) return 0;
-  const T = P.map((m, i) => { const a = P[(i - 2 + N) % N], c = P[(i + 2) % N]; const t1 = Math.atan2(m.y - a.y, m.x - a.x), t2 = Math.atan2(c.y - m.y, c.x - m.x); return Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))); });
-  let n = 0;
-  for (let i = 0; i < N; i++) { const l = T[(i - 1 + N) % N], r = T[(i + 1) % N]; if (T[i] > 0.85 && T[i] > l && T[i] >= r) n++; }
-  return n;
-}
-function interact(list) {
+function interact(list, dt) {
+  let hot = false;
   for (const h of list) {
-    if (h.visible === false) { if (h.stroke) finishStroke(h); if (h.grab) releaseGrab(h); continue; }
+    if (h.visible === false) { if (h.grab) releaseGrab(h); dwell(h, null, dt); h.hover = null; continue; }
     h.curW = toWorld(h.cur); h.tipW = toWorld(h.tip);
-    // draw
-    if (h.point && !h.pinch) {
-      if (!h.stroke) h.stroke = { pts: [], color: ink };
-      const last = h.stroke.pts[h.stroke.pts.length - 1];
-      if (!last || d2(last, h.tipW) > 3) h.stroke.pts.push({ ...h.tipW });
-    } else if (h.stroke) finishStroke(h);
-    // grab / resize
-    if (h.justPinched) {
+    const onBar = !h.isMouse && (inBar(h.tip) || inBar(h.cur));
+    h.onBar = onBar;
+    if (!h.isMouse) dwell(h, onBar && !h.grab && !h.pinch ? barButtonAt(h.tip) || barButtonAt(h.cur) : null, dt);
+    if (h.justPinched && !onBar) {
       const holder = list.find((o) => o !== h && o.grab && o.visible !== false);
-      if (holder) { h.scaleWith = holder; h.sd0 = Math.max(30, d2(h.cur, holder.cur)); h.sk = 1; }
-      else { const hit = pick(h.curW); if (hit) startGrab(h, hit); }
+      if (holder && holder.grab.o.kind === 'shape') { h.scaleWith = holder; h.sd0 = Math.max(30, d2(h.cur, holder.cur)); h.sk = 1; }
+      else {
+        const hit = pick(h.curW);
+        if (tool === 'eraser') { if (hit) { removeObj(hit.o); note('Deleted.'); } }
+        else if (hit) startGrab(h, hit);
+        else if (isSpawnTool(tool)) { const o = spawnTool(tool, h.curW); if (o) startGrab(h, grabHit(o)); }
+      }
     }
     if (!h.pinch) { if (h.grab) releaseGrab(h); h.scaleWith = null; }
     if (h.grab) {
       const p = h.curW;
       if (h.grab.pin) { h.grab.pin.pointA.x = p.x; h.grab.pin.pointA.y = p.y; }
       else if (h.grab.c) { h.grab.c.pointA.x = p.x; h.grab.c.pointA.y = p.y; }
-      else { h.grab.o.x = p.x + h.grab.off.x; h.grab.o.y = p.y + h.grab.off.y; }
+      if (overTrash(h)) hot = true;
     }
     if (h.scaleWith) {
       if (!h.scaleWith.grab) h.scaleWith = null;
       else { const k = clamp(d2(h.cur, h.scaleWith.cur) / h.sd0, 0.25, 4); scaleObj(h.scaleWith.grab.o, k / h.sk); h.sk = k; }
     }
+    h.hover = !h.grab && !onBar ? pick(h.curW) : null;
     h.justPinched = false;
   }
   if (mouse.release) { mouse.release = false; mouse.visible = false; }
-  $('bin').classList.toggle('hot', list.some((h) => h.grab && h.cur && inBin(h.cur)));
+  const tb = trashBtn(); if (tb) tb.classList.toggle('hot', hot);
 }
 
 Events.on(engine, 'beforeUpdate', () => {
   for (const o of objs) if (o.kind === 'car' && o.drive) for (const w of o.wheels) Body.setAngularVelocity(w, o.drive * 0.34);
+  if (engine.gravity.y === 0) { // float: let things glide to a stop where you leave them
+    for (const b of Composite.allBodies(world)) if (!b.isStatic) { Body.setVelocity(b, { x: b.velocity.x * 0.985, y: b.velocity.y * 0.985 }); Body.setAngularVelocity(b, b.angularVelocity * 0.97); }
+  }
 });
 
 // ================= drawing =================
@@ -653,49 +848,86 @@ function glow(color, w) { ctx.strokeStyle = color; ctx.globalAlpha = 0.2; ctx.li
 function pathPts(P) { ctx.beginPath(); if (!P.length) return; ctx.moveTo(P[0].x, P[0].y); for (let i = 1; i < P.length - 1; i++) { const mx = (P[i].x + P[i + 1].x) / 2, my = (P[i].y + P[i + 1].y) / 2; ctx.quadraticCurveTo(P[i].x, P[i].y, mx, my); } const l = P[P.length - 1]; ctx.lineTo(l.x, l.y); }
 function drawVerts(V) { ctx.beginPath(); V.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y))); ctx.closePath(); }
 function fillSoft(color, a = 0.14) { ctx.fillStyle = color; ctx.globalAlpha = a; ctx.fill(); ctx.globalAlpha = 1; }
+function pathObj(o) { // outline of an object, for highlights
+  if (o.kind === 'rope') { pathPts([o.pin.pointA, ...o.nodes.map((n) => n.position)]); return; }
+  if (o.kind === 'car') { drawVerts(o.chassis.vertices); for (const w of o.wheels) { ctx.moveTo(w.position.x + w.circleRadius, w.position.y); ctx.arc(w.position.x, w.position.y, w.circleRadius, 0, Math.PI * 2); } return; }
+  const b = o.body;
+  if (b.circleRadius) { ctx.beginPath(); ctx.arc(b.position.x, b.position.y, b.circleRadius, 0, Math.PI * 2); }
+  else if (o.pts) drawVerts(shapeWorld(o));
+  else drawVerts(b.vertices);
+}
 function drawObj(o, now) {
-  const sel = o === selected;
   ctx.lineJoin = ctx.lineCap = 'round';
-  if (o.kind === 'ball') {
-    const b = o.body, r = b.circleRadius;
-    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2); fillSoft(o.color); glow(o.color, 3);
-    ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y); ctx.lineTo(b.position.x + Math.cos(b.angle) * r * 0.85, b.position.y + Math.sin(b.angle) * r * 0.85); glow(o.color, 2);
-  } else if (o.kind === 'box') { drawVerts(o.body.vertices); fillSoft(o.color); glow(o.color, 3); }
-  else if (o.kind === 'sketch') { pathPts(sketchWorld(o)); glow(o.color, 4); }
-  else if (o.kind === 'solid') { pathPts(solidWorld(o)); glow(o.color, 4.5); }
-  else if (o.kind === 'rope') {
+  if (o.kind === 'shape') {
+    const b = o.body;
+    if (o.type === 'circle') {
+      const r = b.circleRadius;
+      ctx.beginPath(); ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2); fillSoft(o.color); glow(o.color, 3);
+      ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y); ctx.lineTo(b.position.x + Math.cos(b.angle) * r * 0.85, b.position.y + Math.sin(b.angle) * r * 0.85); glow(o.color, 2);
+    } else if (o.type === 'emoji') {
+      const r = b.circleRadius;
+      ctx.beginPath(); ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2); fillSoft(o.color, 0.1); ctx.globalAlpha = 0.6; glow(o.color, 1.5); ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+      ctx.font = `${Math.round(r * 1.45)}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+      ctx.fillText(o.ch, 0, r * 0.08); ctx.restore();
+    } else if (o.type === 'text') {
+      drawVerts(b.vertices); fillSoft(o.color, 0.1); glow(o.color, 1.5);
+      ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+      ctx.font = TEXT_FONT(o.size * o.k); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = o.color; ctx.shadowColor = o.color; ctx.shadowBlur = 14; ctx.fillText(o.text, 0, o.size * o.k * 0.06); ctx.restore();
+    } else { drawVerts(shapeWorld(o)); fillSoft(o.color); glow(o.color, 3); }
+  } else if (o.kind === 'rope') {
     const P = [o.pin.pointA, ...o.nodes.map((n) => n.position)]; pathPts(P); glow(o.color, 4);
     ctx.beginPath(); ctx.arc(o.pin.pointA.x, o.pin.pointA.y, 7, 0, Math.PI * 2); ctx.fillStyle = o.color; ctx.fill();
   } else if (o.kind === 'car') {
     const c = o.chassis; drawVerts(c.vertices); fillSoft(o.color, 0.16); glow(o.color, 3);
-    // cabin outline in the car's own frame
     const cs = Math.cos(c.angle), sn = Math.sin(c.angle), T = (x, y) => ({ x: c.position.x + x * cs - y * sn, y: c.position.y + x * sn + y * cs });
     const W = o.W, H = o.H, cab = [T(-W * 0.28, -H / 2), T(-W * 0.14, -H * 1.5), T(W * 0.16, -H * 1.5), T(W * 0.32, -H / 2)];
     ctx.beginPath(); cab.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); glow(o.color, 3);
     for (const w of o.wheels) {
       const r = w.circleRadius; ctx.beginPath(); ctx.arc(w.position.x, w.position.y, r, 0, Math.PI * 2); fillSoft('#02060c', 0.6); glow(o.color, 3);
-      ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = w.angle + k * Math.PI / 3; ctx.moveTo(w.position.x - Math.cos(a) * r * 0.8, w.position.y - Math.sin(a) * r * 0.8); ctx.lineTo(w.position.x + Math.cos(a) * r * 0.8, w.position.y + Math.sin(a) * r * 0.8); } glow(o.color, 1.5);
+      ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = w.angle + (k * Math.PI) / 3; ctx.moveTo(w.position.x - Math.cos(a) * r * 0.8, w.position.y - Math.sin(a) * r * 0.8); ctx.lineTo(w.position.x + Math.cos(a) * r * 0.8, w.position.y + Math.sin(a) * r * 0.8); } glow(o.color, 1.5);
     }
   }
-  if (sel) { const c = center(o); ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(c.x, c.y, 14 + 3 * Math.sin(now / 200), 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+  if (o === selected) { const c = center(o); ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(c.x, c.y, 12 + 3 * Math.sin(now / 200), 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+}
+function ghost(t, p) { // preview of what a pinch will make, right under your fingers
+  const r = BASE(), q = placeable(p);
+  ctx.save(); ctx.globalAlpha = 0.55; ctx.setLineDash([6, 6]); ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  if (t === 'circle') { ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.stroke(); }
+  else if (SHAPES[t]) { drawVerts(SHAPES[t].pts(r).map((v) => ({ x: q.x + v.x, y: q.y + v.y }))); ctx.stroke(); }
+  else if (t === 'rope') { ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y + 130); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
+  else if (t === 'car') { const { W, H, R } = carSize(); ctx.beginPath(); ctx.rect(q.x - W / 2, q.y - H / 2, W, H); ctx.moveTo(q.x - W * 0.32 + R, q.y + H * 0.6); ctx.arc(q.x - W * 0.32, q.y + H * 0.6, R, 0, Math.PI * 2); ctx.moveTo(q.x + W * 0.32 + R, q.y + H * 0.6); ctx.arc(q.x + W * 0.32, q.y + H * 0.6, R, 0, Math.PI * 2); ctx.stroke(); }
+  else if (t.startsWith('e:')) { ctx.setLineDash([]); ctx.font = `${Math.round(r * 1.4)}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(EMOJI[t.slice(2)], q.x, q.y); ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
+function drawPointers(list) { // highlights + previews, in world space
+  const ptrs = list.filter((h) => h.visible !== false && !h.onBar && !h.grab && h.curW && !(h.isMouse && h.pinch));
+  if (mouseHover.on && !mouse.visible && !demo) { const w = toWorld(mouseHover); ptrs.push({ curW: w, hover: pick(w) }); }
+  for (const h of ptrs) {
+    if (h.hover) { pathObj(h.hover.o); ctx.save(); glow(tool === 'eraser' ? '#ff5f7e' : '#ffffff', tool === 'eraser' ? 3 : 1.5); ctx.restore(); }
+    else if (isSpawnTool(tool)) ghost(tool, h.curW);
+  }
 }
 function drawOrb(now) {
-  const x = vw / 2, y = Math.max(30, parseFloat(getComputedStyle($('talk')).top) - 22);
+  const x = vw / 2, y = Math.max(30, parseFloat($('talk').style.top || 110) - 16);
   const busy = rovi.speaking ? 1 : performance.now() - rovi.heardAt < 600 ? 0.6 : wantListen ? 0.25 : 0.08;
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 10 + i * 6 + Math.sin(now / (180 + i * 60)) * 3 * busy, 0, Math.PI * 2); ctx.strokeStyle = `rgba(88,230,255,${0.25 + busy * 0.5 - i * 0.07})`; ctx.lineWidth = 1.5; ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(x, y, 6 + busy * 3, 0, Math.PI * 2); ctx.fillStyle = '#b9f6ff'; ctx.globalAlpha = 0.5 + busy * 0.5; ctx.fill(); ctx.globalAlpha = 1;
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 8 + i * 5 + Math.sin(now / (180 + i * 60)) * 3 * busy, 0, Math.PI * 2); ctx.strokeStyle = `rgba(88,230,255,${0.25 + busy * 0.5 - i * 0.07})`; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(x, y, 5 + busy * 3, 0, Math.PI * 2); ctx.fillStyle = '#b9f6ff'; ctx.globalAlpha = 0.5 + busy * 0.5; ctx.fill(); ctx.globalAlpha = 1;
 }
 function drawHands(list) {
   for (const h of list) {
-    if (h.visible === false || !h.cur) continue;
+    if (h.visible === false || !h.cur || h.isMouse) continue;
     if (h.pts) {
       ctx.strokeStyle = 'rgba(88,230,255,.3)'; ctx.lineWidth = 1.2; ctx.beginPath();
       for (const [a, b] of BONES) { ctx.moveTo(h.pts[a].x, h.pts[a].y); ctx.lineTo(h.pts[b].x, h.pts[b].y); } ctx.stroke();
     }
-    if (h.point && !h.pinch) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 7, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 14, 0, Math.PI * 2); ctx.strokeStyle = ink; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
-    else if (!h.isMouse) {
-      const k = clamp((h.ratio - 0.3) / 0.5, 0, 1); ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 9 + k * 18, 0, Math.PI * 2);
-      ctx.strokeStyle = h.pinch ? '#fff' : 'rgba(88,230,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
+    // fingertip: this is what picks things on the bar at the top
+    ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, h.onBar ? 7 : 4, 0, Math.PI * 2); ctx.fillStyle = h.onBar ? '#fff' : 'rgba(185,246,255,.9)'; ctx.fill();
+    if (h.dBtn && h.dT > 0) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, h.dT / DWELL)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
+    if (!h.onBar) { // pinch ring: shrinks as your fingers close
+      const k = clamp((h.ratio - 0.3) / 0.5, 0, 1), col = tool === 'eraser' ? '#ff8fa3' : 'rgba(88,230,255,.95)';
+      ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 9 + k * 18, 0, Math.PI * 2); ctx.strokeStyle = h.pinch ? '#fff' : col; ctx.lineWidth = 2; ctx.stroke();
       if (h.pinch) { ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
     }
   }
@@ -704,10 +936,9 @@ function render(list, dt, now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
   view.z += (view.zt - view.z) * (1 - Math.exp(-6 * dt));
   ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(view.z, view.z); ctx.translate(-vw / 2, -vh / 2);
-  // floor
   ctx.beginPath(); ctx.moveTo(-vw, FLOOR()); ctx.lineTo(vw * 2, FLOOR()); glow('rgba(88,230,255,.55)', 1.5);
   for (const o of objs) drawObj(o, now);
-  for (const h of list) if (h.stroke && h.stroke.pts.length > 1) { pathPts(h.stroke.pts); glow(h.stroke.color, 4); }
+  drawPointers(list);
   particles = particles.filter((p) => (p.t += dt) < p.life);
   for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
   ctx.globalAlpha = 1; ctx.restore();
@@ -716,6 +947,7 @@ function render(list, dt, now) {
 
 // ================= main loop =================
 let running = false;
+function demoReset() { clearAll(); setGravity(0); if (page) { page = 0; buildBar(); } tool = 'circle'; syncBar(); }
 function loop() {
   if (running) return; running = true;
   let last = performance.now(), fps = 60, n = 0;
@@ -724,33 +956,39 @@ function loop() {
     const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 1 / 240, 0.05);
     if (demo) {
       demo.T += dt; const lp = Math.floor(demo.T / demo.S.len), t = demo.T % demo.S.len;
-      if (lp !== demo.loop) { demo.loop = lp; demo.fired = 0; clearAll(); }
+      if (lp !== demo.loop) { demo.loop = lp; demo.fired = 0; demoReset(); }
       while (demo.fired < demo.S.C.length && demo.S.C[demo.fired][0] <= t) heard(demo.S.C[demo.fired++][1], true);
       demo.hand.update(demo.T);
     } else {
-      for (const h of hands) if (now - h.seen >= 300) { if (h.stroke) finishStroke(h); if (h.grab) releaseGrab(h, true); }
+      for (const h of hands) if (now - h.seen >= 300) { if (h.grab) releaseGrab(h, true); dwell(h, null, 0); }
       hands = hands.filter((h) => now - h.seen < 300);
     }
     const list = allHands();
-    interact(list);
+    interact(list, dt);
     Engine.update(engine, dt * 1000);
     for (const o of [...objs]) { const c = center(o); if (c.y > vh + 1500 || c.y < -3000 || c.x < -2000 || c.x > vw + 2000) removeObj(o, false); }
     render(list, dt, now);
     fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
     if (n++ % 10 === 0) {
+      if (n % 60 === 1) relayout();
       const live = list.filter((h) => h.visible !== false && !h.isMouse).length;
       if (landmarker && !demo && diag.delegate === 'GPU' && !diag.retried && diag.frames > 240 && diag.withHands === 0 && performance.now() - diag.t0 > 8000) { diag.retried = true; switchToCPU(); }
       const trk = landmarker ? ` · cam ${video.videoWidth}×${video.videoHeight} · tracker ${diag.delegate} · seen ${diag.withHands}/${diag.frames}${diag.errors ? ' · errors ' + diag.errors : ''}` : '';
       $('status').innerHTML = `<span class="full">Rohit Verse · </span>Rovi <span>· <i class="full" style="font-style:normal">${demo ? 'demo' : live + (live === 1 ? ' hand' : ' hands')} · </i>${Math.round(fps)} fps<i class="full" style="font-style:normal">${trk}</i></span>`;
       if (performance.now() - fadeT > 6000) { youLine.style.opacity = 0; rvLine.style.opacity = 0; }
       const hint = $('hint'), anyHand = list.some((h) => h.visible !== false && !h.isMouse);
-      const msg = demo || !landmarker ? '' : !anyHand ? 'Show your hand to the camera' : objs.length ? '' : 'Point your finger to draw · pinch to grab · say “Rovi, make a ball”';
+      let msg = '';
+      if (performance.now() < hintUntil) msg = hintMsg;
+      else if (demo) msg = '';
+      else if (!landmarker) msg = objs.length ? '' : 'Click a shape at the top · click to place it · drag to move';
+      else if (!anyHand) msg = 'Show your hand to the camera';
+      else if (!objs.length) msg = 'Hold your finger on a shape at the top · pinch to place it · or say “Rovi, make a rocket”';
       hint.textContent = msg; hint.style.opacity = msg ? 1 : 0;
     }
   };
   requestAnimationFrame(tick);
 }
-window.__rovi = { get objs() { return objs; }, get hands() { return hands; }, diag, command: (t) => heard(t, true), engine };
+window.__rovi = { get objs() { return objs; }, get hands() { return hands; }, get tool() { return tool; }, setTool, pressTool, diag, command: (t) => heard(t, true), engine };
 
 async function openCamera() {
   if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -768,7 +1006,8 @@ async function loadModel(force) {
 const go = $('go'), err = $('err');
 function opened(greet) {
   $('start').classList.add('hide');
-  for (const id of ['status', 'tools', 'cmd', 'bin', 'sig']) $(id).hidden = false;
+  for (const id of ['bar', 'status', 'tools', 'cmd', 'sig']) $(id).hidden = false;
+  buildBar();
   $('demo').hidden = true; $('nocam').hidden = true; go.disabled = false; go.textContent = 'Close'; go.onclick = () => $('start').classList.add('hide');
   const wel = $('welcome'); requestAnimationFrame(() => wel.classList.add('show')); setTimeout(() => wel.classList.remove('show'), 2600);
   setTimeout(() => say(greet), 900);
@@ -782,14 +1021,14 @@ go.onclick = async () => {
     await openCamera(); go.textContent = 'Loading hand model…';
     landmarker = await loadModel(); detectLoop();
     startListening();
-    opened("Welcome to Rohit Verse. I'm Rovi. Point to draw, pinch to grab, or just tell me what to make.");
+    opened("Welcome to Rohit Verse. I'm Rovi. Pick a shape at the top and pinch to place it, or ask me for anything.");
   } catch (e) {
     console.error(e); go.disabled = false; go.textContent = 'Try again';
     err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.' : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
   }
 };
-$('demo').onclick = () => { demo = { T: 0, loop: -1, fired: 0, S: demoScript() }; demo.hand = new DemoHand(demo.S); video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can build."); };
-$('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Draw with your mouse or finger, or tell me what to make."); };
+$('demo').onclick = () => { demo = { T: 0, loop: -1, fired: 0, S: demoScript() }; demo.hand = new DemoHand(demo.S); video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can make."); };
+$('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Click a shape at the top, click to place it, or ask me for anything."); };
 $('help').onclick = () => $('start').classList.toggle('hide');
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera(); hands = []; } catch { facing = 'user'; } };
 if (new URLSearchParams(location.search).has('demo')) $('demo').click();
