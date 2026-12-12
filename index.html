@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hand Figure</title>
+<meta name="description" content="Control a glowing 3D shape with your hands, live from your webcam. Raise fingers to change the shape; use your other hand to resize and spin it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#04060b;--ink:#e9f1ff;--dim:#9aa8c2;--a:#7cf8ff;--b:#ff6bd6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+video,canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+video{object-fit:cover;filter:brightness(.5) saturate(.8)}
+video.mirror{transform:scaleX(-1)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+a{color:var(--a)}
+#start{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(120% 90% at 50% 30%,rgba(10,22,40,.75),rgba(4,6,11,.96));overflow:auto;transition:opacity .4s}
+#start.hide{opacity:0;pointer-events:none}
+.card{width:min(560px,100%);display:grid;gap:18px}
+h1{margin:0;font-size:clamp(36px,8vw,56px);line-height:1.02;letter-spacing:-.02em;font-weight:700}
+h1 span{color:var(--a)}
+.lead{margin:0;color:var(--dim);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;background:var(--a);color:#04060b}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
+.btn:disabled{opacity:.55;cursor:progress}
+.guide{display:grid;gap:8px;margin:0;padding:16px;list-style:none;border:1px solid rgba(124,248,255,.18);border-radius:14px;background:rgba(124,248,255,.04);font-size:15px}
+.guide b{color:var(--a);font-weight:500}
+.guide li:nth-child(n+3) b{color:var(--b)}
+.small{font-size:13px;color:var(--dim);margin:0}
+#err{color:#ffb4b4;min-height:1.5em;margin:0}
+#hud{position:fixed;z-index:3;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #000}
+#hud b{color:var(--ink);font-weight:500}
+#tools{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#tools button{min-width:44px;height:44px;padding:0 14px;border-radius:12px;background:rgba(4,6,11,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px}
+#hint{position:fixed;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;font-size:20px;text-shadow:0 2px 14px #000;transition:opacity .4s;text-align:center;padding:24px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<video id="cam" class="mirror" autoplay playsinline muted></video>
+<canvas id="bones"></canvas>
+<canvas id="gl"></canvas>
+<div id="hint" style="opacity:0">Show your hand to the camera</div>
+<div id="hud"></div>
+<div id="tools" hidden>
+  <button id="flip" type="button" aria-label="Switch between front and back camera">Flip camera</button>
+  <button id="help" type="button" aria-label="Show controls">?</button>
+</div>
+
+<section id="start" aria-labelledby="t">
+  <div class="card">
+    <h1 id="t">Move a 3D shape <span>with your hands</span></h1>
+    <p class="lead">Show your hand to the camera and a glowing shape floats above it. Raise fingers to change the shape. Use your other hand to resize and spin it.</p>
+    <div class="row">
+      <button class="btn" id="go" type="button">Start camera</button>
+      <button class="btn ghost" id="demo" type="button">Watch demo</button>
+    </div>
+    <p id="err" role="status"></p>
+    <ul class="guide">
+      <li><b>First hand</b> — the shape follows it.</li>
+      <li><b>Fingers up</b> — fist: orbit · 1: tetrahedron · 2: cube · 3: octahedron · 4: dodecahedron · 5: icosahedron</li>
+      <li><b>Second hand: pinch</b> to shrink, spread thumb and index to grow</li>
+      <li><b>Second hand: flick</b> your index finger to spin, twist your wrist to roll</li>
+    </ul>
+    <p class="small">Hand tracking runs in your browser. Your video is never uploaded. Works best in Chrome with good light.</p>
+    <p class="small">Idea from <a href="https://github.com/Ramazanm1nd3R/hands-detect-figer-motion" target="_blank" rel="noopener">hands-detect-figer-motion</a> by Ramazanm1nd3R.</p>
+  </div>
+</section>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+const $ = (id) => document.getElementById(id);
+const video = $('cam'), bones = $('bones'), glc = $('gl'), hud = $('hud'), hint = $('hint');
+const bx = bones.getContext('2d');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const map = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+const d2 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const d3 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+
+// ---------- 3D scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: glc, alpha: true, antialias: true });
+renderer.setClearColor(0, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+let vw = innerWidth, vh = innerHeight, dpr = 1;
+
+function ringsGeo() {
+  const out = [], N = 72;
+  const at = (ax, t) => { const c = Math.cos(t), s = Math.sin(t); return ax === 0 ? [c, s, 0] : ax === 1 ? [c, 0, s] : [0, c, s]; };
+  for (let ax = 0; ax < 3; ax++) for (let i = 0; i < N; i++) out.push(...at(ax, i / N * Math.PI * 2), ...at(ax, (i + 1) / N * Math.PI * 2));
+  return out;
+}
+const edges = (g) => Array.from(new THREE.EdgesGeometry(g, 1).attributes.position.array);
+const SHAPES = [
+  { name: 'Orbit', color: '#7cf8ff', pos: ringsGeo() },
+  { name: 'Tetrahedron', color: '#ff6bd6', pos: edges(new THREE.TetrahedronGeometry(1.2)) },
+  { name: 'Cube', color: '#ffe46b', pos: edges(new THREE.BoxGeometry(1.35, 1.35, 1.35)) },
+  { name: 'Octahedron', color: '#7dffb2', pos: edges(new THREE.OctahedronGeometry(1.2)) },
+  { name: 'Dodecahedron', color: '#a99bff', pos: edges(new THREE.DodecahedronGeometry(1.1)) },
+  { name: 'Icosahedron', color: '#ff9e5e', pos: edges(new THREE.IcosahedronGeometry(1.15)) },
+];
+const mats = [];
+const holder = new THREE.Group();
+scene.add(holder);
+for (const s of SHAPES) {
+  const geo = new LineSegmentsGeometry().setPositions(s.pos);
+  const core = new LineMaterial({ color: s.color, linewidth: 2.2, transparent: true, depthWrite: false });
+  const halo = new LineMaterial({ color: s.color, linewidth: 10, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  mats.push(core, halo);
+  s.group = new THREE.Group();
+  const h = new LineSegments2(geo, halo), c = new LineSegments2(geo, core);
+  h.frustumCulled = c.frustumCulled = false;
+  s.group.add(h, c);
+  s.core = core; s.halo = halo; s.w = 0;
+  holder.add(s.group);
+}
+
+function resize() {
+  vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+  camera.aspect = vw / vh;
+  camera.position.set(0, 0, (vh / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  camera.updateProjectionMatrix();
+  for (const m of mats) m.resolution.set(vw, vh);
+  bones.width = vw * dpr; bones.height = vh * dpr; bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize);
+resize();
+
+// ---------- figure physics ----------
+const F = {
+  x: vw / 2, y: vh / 2, vx: 0, vy: 0, r: 80, vis: 0,
+  scale: 1, scaleT: 1, scaleV: 0, pop: 1, popV: 0, shape: 0,
+  omega: new THREE.Vector3(), q: new THREE.Quaternion(), spin: 0,
+};
+const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.45, 0, 0.12));
+const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0), bank = new THREE.Quaternion(), idle = new THREE.Quaternion();
+
+function setShape(n) {
+  if (n === F.shape) return;
+  F.shape = n; F.popV += 5; F.omega.y += 4;
+}
+
+function step(inp, dt, t) {
+  const L = inp.lead, T = inp.tool;
+  if (L) {
+    F.r += (L.size * 1.0 - F.r) * ease(8, dt);
+    const tx = L.x + Math.sin(t * 1.3) * L.size * 0.1;
+    const ty = L.y - L.size * 2.4 + Math.cos(t * 1.9) * L.size * 0.07;
+    if (F.vis < 0.05) { F.x = tx; F.y = ty; F.vx = F.vy = 0; F.pop = 0.2; }
+    F.vx += (160 * (tx - F.x) - 15 * F.vx) * dt;
+    F.vy += (160 * (ty - F.y) - 15 * F.vy) * dt;
+    F.vis += (1 - F.vis) * ease(7, dt);
+    setShape(L.fingers);
+  } else {
+    F.vy += 1200 * dt;
+    F.vis *= Math.exp(-3.5 * dt);
+  }
+  F.x += F.vx * dt; F.y += F.vy * dt;
+
+  if (T) {
+    F.scaleT = T.scale;
+    const r = Math.max(40, F.r * F.scale);
+    const speed = Math.hypot(T.vx, T.vy);
+    if (speed > 520 && Math.abs(T.pinchRate) < 1.5) {
+      const k = ease(10, dt);
+      F.omega.y += (T.vx / r * 0.9 - F.omega.y) * k;
+      F.omega.x += (T.vy / r * 0.9 - F.omega.x) * k;
+    }
+    if (Math.abs(T.roll) > 1.2) F.omega.z += (-T.roll * 0.9 - F.omega.z) * ease(10, dt);
+  }
+  F.scaleV += (300 * (F.scaleT - F.scale) - 22 * F.scaleV) * dt;
+  F.scale += F.scaleV * dt;
+  F.popV += (240 * (1 - F.pop) - 13 * F.popV) * dt;
+  F.pop += F.popV * dt;
+
+  F.omega.clampLength(0, 20).multiplyScalar(Math.exp(-0.8 * dt));
+  const a = F.omega.length() * dt;
+  if (a > 1e-6) F.q.premultiply(tmpQ.setFromAxisAngle(tmpV.copy(F.omega).normalize(), a)).normalize();
+  F.spin += 0.8 * dt;
+}
+
+function render(dt) {
+  idle.setFromAxisAngle(Yax, F.spin);
+  bank.setFromEuler(new THREE.Euler(clamp(F.vy * 0.0004, -0.45, 0.45), 0, clamp(-F.vx * 0.0004, -0.45, 0.45)));
+  holder.position.set(F.x - vw / 2, vh / 2 - F.y, 0);
+  holder.quaternion.copy(bank).multiply(F.q).multiply(tilt).multiply(idle);
+  const speed = Math.hypot(F.vx, F.vy) / 900 + F.omega.length() / 10;
+  SHAPES.forEach((s, i) => {
+    s.w += ((i === F.shape ? 1 : 0) - s.w) * ease(9, dt);
+    const o = s.w * F.vis;
+    s.group.visible = o > 0.01;
+    s.group.scale.setScalar(Math.max(1, F.r * F.scale * F.pop * (0.55 + 0.45 * s.w)));
+    s.core.opacity = o;
+    s.halo.opacity = o * (0.22 + clamp(speed, 0, 1) * 0.2);
+  });
+  renderer.render(scene, camera);
+}
+
+// ---------- hand tracking ----------
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const PALM = [0, 5, 9, 13, 17];
+const hands = new Map();
+let leadId = null, toolId = null, landmarker = null, lastVT = -1, mirror = true, facing = 'user', stream = null;
+
+function straight(w, a, b, c, lim) {
+  const u = { x: w[b].x - w[a].x, y: w[b].y - w[a].y, z: w[b].z - w[a].z };
+  const v = { x: w[c].x - w[b].x, y: w[c].y - w[b].y, z: w[c].z - w[b].z };
+  return (u.x * v.x + u.y * v.y + u.z * v.z) / (Math.hypot(u.x, u.y, u.z) * Math.hypot(v.x, v.y, v.z) || 1) > lim;
+}
+function countFingers(w) {
+  let n = 0;
+  for (const [m, p, d, t] of [[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]]) {
+    if (straight(w, m, p, t, 0.55) && d3(w[t], w[0]) > d3(w[p], w[0]) * 1.1) n++;
+  }
+  const palmW = d3(w[5], w[17]);
+  if (straight(w, 2, 3, 4, 0.6) && d3(w[4], w[9]) > d3(w[3], w[9]) * 1.08 && d3(w[4], w[5]) > palmW * 0.6) n++;
+  return n;
+}
+
+function toScreen(lm) {
+  const s = Math.max(vw / video.videoWidth, vh / video.videoHeight);
+  const dw = video.videoWidth * s, dh = video.videoHeight * s;
+  const nx = mirror ? 1 - lm.x : lm.x;
+  return { x: (vw - dw) / 2 + nx * dw, y: (vh - dh) / 2 + lm.y * dh };
+}
+
+function track(res, now) {
+  const used = new Set();
+  (res.landmarks || []).forEach((lm, i) => {
+    let id = (res.handedness || res.handednesses || [])[i]?.[0]?.categoryName || 'Hand';
+    if (used.has(id)) id += '2';
+    used.add(id);
+    const w = res.worldLandmarks[i];
+    const pts = lm.map(toScreen);
+    let cx = 0, cy = 0;
+    for (const k of PALM) { cx += pts[k].x / 5; cy += pts[k].y / 5; }
+    const size = Math.max(d2(pts[0], pts[9]), d2(pts[5], pts[17]) * 1.25);
+    let h = hands.get(id);
+    if (!h) { h = { x: cx, y: cy, size, fingers: countFingers(w), cand: -1, candT: 0, vx: 0, vy: 0, roll: 0, pinchRate: 0 }; hands.set(id, h); }
+    const dt = clamp((now - (h.t || now - 16)) / 1000, 1 / 120, 0.2);
+    // adaptive smoothing: calm when still, quick when moving
+    const jump = Math.hypot(cx - h.x, cy - h.y) / dt;
+    const k = ease(10 + jump / 40, dt);
+    h.x += (cx - h.x) * k; h.y += (cy - h.y) * k; h.size += (size - h.size) * ease(6, dt);
+    // finger count only switches after it has held steady for 130 ms
+    const f = countFingers(w);
+    if (f !== h.cand) { h.cand = f; h.candT = now; } else if (now - h.candT > 130) h.fingers = f;
+    // second-hand controls
+    const pinch = d3(w[4], w[8]) / (d3(w[0], w[9]) || 1);
+    const sc = map(pinch, 0.18, 0.95, 0.4, 2.8);
+    if (h.scale !== undefined) h.pinchRate += ((sc - h.scale) / dt - h.pinchRate) * 0.4;
+    h.scale = h.scale === undefined ? sc : h.scale + (sc - h.scale) * ease(12, dt);
+    const tip = pts[8];
+    if (h.tip) { h.vx += ((tip.x - h.tip.x) / dt - h.vx) * 0.5; h.vy += ((tip.y - h.tip.y) / dt - h.vy) * 0.5; }
+    h.tip = tip;
+    const ang = Math.atan2(pts[9].y - pts[0].y, pts[9].x - pts[0].x);
+    if (h.ang !== undefined) { const da = Math.atan2(Math.sin(ang - h.ang), Math.cos(ang - h.ang)); h.roll += (da / dt - h.roll) * 0.4; }
+    h.ang = ang; h.pts = pts; h.t = now; h.seen = now;
+  });
+  for (const [id, h] of hands) if (now - h.seen > 700) hands.delete(id);
+  if (!hands.has(leadId)) leadId = toolId && hands.has(toolId) ? toolId : [...hands.keys()][0] ?? null;
+  toolId = [...hands.keys()].find((id) => id !== leadId) ?? null;
+}
+
+function readCamera(now) {
+  if (landmarker && video.readyState >= 2 && video.currentTime !== lastVT) {
+    lastVT = video.currentTime;
+    track(landmarker.detectForVideo(video, now), now);
+  }
+  const L = hands.get(leadId), T = hands.get(toolId);
+  const fresh = (h) => h && now - h.seen < 250;
+  return {
+    lead: fresh(L) ? L : null,
+    tool: fresh(T) && now - T.seen < 150 ? T : null,
+    draw: [L, T].filter(fresh),
+  };
+}
+
+function readDemo(now) {
+  const t = now / 1000;
+  return {
+    lead: { x: vw / 2 + Math.sin(t * 0.9) * vw * 0.22, y: vh * 0.72 + Math.cos(t * 0.7) * vh * 0.06, size: Math.min(vw, vh) * 0.14, fingers: Math.floor(t / 2.2) % 6 },
+    tool: t % 10 > 5 ? { scale: 1.3 + Math.sin(t * 1.4) * 0.9, vx: Math.sin(t * 2.2) * 900, vy: 0, roll: 0, pinchRate: 0 } : null,
+    draw: [],
+  };
+}
+
+function drawBones(list) {
+  bx.clearRect(0, 0, vw, vh);
+  list.forEach((h, i) => {
+    bx.strokeStyle = bx.fillStyle = i === 0 ? 'rgba(124,248,255,.55)' : 'rgba(255,107,214,.55)';
+    bx.lineWidth = 1.2;
+    bx.beginPath();
+    for (const [a, b] of BONES) { bx.moveTo(h.pts[a].x, h.pts[a].y); bx.lineTo(h.pts[b].x, h.pts[b].y); }
+    bx.stroke();
+    for (const p of h.pts) { bx.beginPath(); bx.arc(p.x, p.y, 2.2, 0, 7); bx.fill(); }
+  });
+}
+
+// ---------- start / loop ----------
+let read = null;
+function loop() {
+  let last = performance.now(), fps = 60, frame = 0;
+  const tick = (now) => {
+    requestAnimationFrame(tick);
+    const raw = (now - last) / 1000; last = now;
+    const dt = Math.min(raw, 0.05);
+    const inp = read(now);
+    const n = Math.max(1, Math.ceil(dt * 120));
+    for (let i = 0; i < n; i++) step(inp, dt / n, now / 1000);
+    render(dt);
+    drawBones(inp.draw);
+    fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
+    if (frame++ % 8 === 0) {
+      hint.style.opacity = inp.lead ? 0 : 1;
+      const f = inp.lead ? inp.lead.fingers : null;
+      hud.innerHTML = inp.lead
+        ? `<b>${SHAPES[F.shape].name}</b> · ${f} finger${f === 1 ? '' : 's'} · ${inp.tool ? `size ×${F.scale.toFixed(2)}` : 'add 2nd hand to resize'} · ${fps.toFixed(0)} fps`
+        : `${fps.toFixed(0)} fps`;
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+async function openCamera() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 960 }, height: { ideal: 540 } } });
+  video.srcObject = stream;
+  mirror = facing === 'user';
+  video.classList.toggle('mirror', mirror);
+  await video.play();
+}
+
+async function loadModel() {
+  const { FilesetResolver, HandLandmarker } = await import('vision');
+  const files = await FilesetResolver.forVisionTasks(WASM);
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.5 });
+  try { return await HandLandmarker.createFromOptions(files, opts('GPU')); }
+  catch { return await HandLandmarker.createFromOptions(files, opts('CPU')); }
+}
+
+const go = $('go'), err = $('err');
+go.onclick = async () => {
+  err.textContent = '';
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    err.textContent = 'The camera only works when this page is opened over https (or from your own computer).';
+    return;
+  }
+  go.disabled = true; go.textContent = 'Starting camera…';
+  try {
+    await openCamera();
+    go.textContent = 'Loading hand model…';
+    landmarker = await loadModel();
+    read = readCamera;
+    started();
+    loop();
+  } catch (e) {
+    console.error(e);
+    go.disabled = false; go.textContent = 'Try again';
+    err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.'
+      : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.'
+      : 'Could not start: ' + (e.message || e);
+  }
+};
+// After starting, the intro becomes a help panel with a single Close button.
+function started() {
+  $('start').classList.add('hide'); $('tools').hidden = false; $('demo').hidden = true;
+  go.disabled = false; go.textContent = 'Close';
+  go.onclick = () => $('start').classList.add('hide');
+}
+$('demo').onclick = () => {
+  read = readDemo; video.hidden = true; $('flip').hidden = true;
+  started();
+  loop();
+};
+$('help').onclick = () => $('start').classList.toggle('hide');
+$('flip').onclick = async () => {
+  facing = facing === 'user' ? 'environment' : 'user';
+  try { await openCamera(); hands.clear(); leadId = toolId = null; } catch (e) { facing = 'user'; }
+};
+if (new URLSearchParams(location.search).has('demo')) $('demo').click();
+</script>
+</body>
+</html>
