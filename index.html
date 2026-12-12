@@ -3,65 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rohit Verse · Holo Hands</title>
-<meta name="description" content="Welcome to Rohit Verse: grab, turn, stretch and explode 3D holograms with your bare hands, live from your webcam. Designed by Rohit.">
+<title>Rovi · Rohit Verse</title>
+<meta name="description" content="Welcome to Rohit Verse. Draw in the air with your finger, grab and throw what you make, and talk to Rovi to create balls, ropes, cars and more. Designed by Rohit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#02060c;--ink:#e6f7ff;--dim:#8fb3c7;--c:#58e6ff;--hi:#ffffff}
+:root{--bg:#02060c;--ink:#e6f7ff;--dim:#8fb3c7;--c:#58e6ff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none}
 video,canvas,.fx{position:fixed;inset:0;width:100%;height:100%;display:block}
-video{object-fit:cover;filter:brightness(.42) saturate(.45) contrast(1.15)}
+video{object-fit:cover;filter:brightness(.4) saturate(.45) contrast(1.15)}
 video.mirror{transform:scaleX(-1)}
 .fx{pointer-events:none}
 #tint{background:rgba(8,60,110,.32);mix-blend-mode:screen}
-#scan{background:repeating-linear-gradient(0deg,rgba(88,230,255,.035) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.65))}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+#scan{background:repeating-linear-gradient(0deg,rgba(88,230,255,.03) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 a{color:var(--c)}
-#rail{position:fixed;z-index:4;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
-#rail button{min-width:132px;min-height:58px;padding:0 18px;text-align:left;font:600 17px/1 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c);background:rgba(4,22,36,.55);border:1px solid rgba(88,230,255,.35);border-radius:4px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:background .15s,color .15s,transform .15s}
-#rail button.on{color:#02060c;background:var(--c)}
-#rail button.hot{background:rgba(88,230,255,.28);color:#fff;transform:translateX(6px)}
-#rail button.on.hot{background:#b9f6ff;color:#02060c}
-#rail hr{border:0;border-top:1px solid rgba(88,230,255,.25);margin:4px 0;width:100%}
-#top{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
-#status{font:600 14px/1.3 Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c);text-shadow:0 0 10px rgba(88,230,255,.6)}
+.hud{position:fixed;z-index:4}
+.lbl{font:600 14px/1.3 Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#status{top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));color:var(--c);text-shadow:0 0 10px rgba(88,230,255,.6);pointer-events:none}
 #status span{color:var(--dim)}
-#tools{display:flex;gap:8px;pointer-events:auto}
-#tools button{min-width:44px;height:44px;padding:0 14px;border:1px solid rgba(88,230,255,.35);background:rgba(4,22,36,.6);border-radius:4px;font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
-#hint{position:fixed;z-index:3;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:600 16px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--c);text-shadow:0 0 12px rgba(88,230,255,.7);pointer-events:none;transition:opacity .3s;padding:0 16px}
-#start{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(110% 80% at 50% 30%,rgba(6,38,60,.82),rgba(2,6,12,.97));overflow:auto;transition:opacity .4s;touch-action:auto}
-#start.hide{opacity:0;pointer-events:none}
-.card{width:min(620px,100%);display:grid;gap:18px}
-.kick{margin:0;font:600 15px Rajdhani,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
-h1{margin:0;font:700 clamp(40px,9vw,68px)/.95 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.01em;text-transform:uppercase}
-.lead{margin:0;color:var(--dim);font-size:17px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.btn{min-height:50px;padding:0 24px;font:700 17px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--c);color:#02060c;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
-.btn:hover{background:#b9f6ff}
-.btn.ghost{background:rgba(88,230,255,.12);color:var(--c);box-shadow:inset 0 0 0 1px rgba(88,230,255,.4)}
-.btn:disabled{opacity:.6;cursor:progress}
-.guide{display:grid;gap:9px;margin:0;padding:16px 18px;list-style:none;border:1px solid rgba(88,230,255,.22);background:rgba(88,230,255,.05);font-size:15px}
-.guide b{color:var(--c);font-weight:500}
-.small{font-size:13px;color:var(--dim);margin:0}
-#err{color:#ffb4b4;min-height:1.5em;margin:0}
-#sig{position:fixed;z-index:4;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font:600 13px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(143,179,199,.9);pointer-events:none}
-#sig b{color:var(--c);font-weight:700}
+#tools{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#tools button{min-width:44px;height:44px;padding:0 14px;border:1px solid rgba(88,230,255,.35);background:rgba(4,22,36,.6);border-radius:4px;color:var(--c)}
+#tools button.on{background:var(--c);color:#02060c}
+#talk{top:max(62px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 28px));text-align:center;pointer-events:none}
+#talk p{margin:4px 0;font:500 17px/1.35 "Space Grotesk",sans-serif;text-shadow:0 1px 10px #000;transition:opacity .4s}
+#talk .you{color:var(--dim)}
+#talk .you b,#talk .rv b{font:700 13px Rajdhani,sans-serif;letter-spacing:.18em;margin-right:8px}
+#talk .rv{color:var(--ink)}
+#talk .rv b{color:var(--c)}
+#cmd{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;width:min(440px,calc(100% - 170px))}
+#cmd input{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;background:rgba(4,22,36,.7);border:1px solid rgba(88,230,255,.35);border-radius:4px;color:var(--ink)}
+#cmd input::placeholder{color:rgba(143,179,199,.8)}
+#cmd button{height:46px;padding:0 16px;background:var(--c);color:#02060c;border-radius:4px}
+#bin{right:max(16px,env(safe-area-inset-right));bottom:max(34px,calc(env(safe-area-inset-bottom) + 30px));width:96px;height:72px;display:grid;place-items:center;border:1px dashed rgba(255,120,140,.55);border-radius:10px;color:rgba(255,160,175,.9);pointer-events:none;transition:background .15s,transform .15s}
+#bin.hot{background:rgba(255,80,110,.25);transform:scale(1.08)}
+#bin svg{display:block;margin:0 auto 2px}
+#sig{right:max(16px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font:600 12px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(143,179,199,.9);pointer-events:none}
+#sig b{color:var(--c)}
+#hint{left:0;right:0;bottom:max(70px,calc(env(safe-area-inset-bottom) + 66px));text-align:center;color:var(--c);text-shadow:0 0 12px rgba(88,230,255,.7);pointer-events:none;transition:opacity .4s;padding:0 16px}
 #welcome{position:fixed;z-index:5;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s}
 #welcome.show{opacity:1}
 #welcome p{margin:0;font:600 clamp(16px,2.4vw,22px) Rajdhani,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--dim)}
-#welcome h2{margin:.1em 0 0;font:700 clamp(48px,11vw,120px)/.9 Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 24px rgba(88,230,255,.8),0 0 60px rgba(88,230,255,.4)}
+#welcome h2{margin:.1em 0 0;font:700 clamp(48px,11vw,120px)/.9 Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 24px rgba(88,230,255,.8),0 0 60px rgba(88,230,255,.4)}
+#start{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));background:radial-gradient(110% 80% at 50% 30%,rgba(6,38,60,.85),rgba(2,6,12,.97));overflow:auto;transition:opacity .4s;touch-action:auto}
+#start.hide{opacity:0;pointer-events:none}
+.card{width:min(680px,100%);display:grid;gap:16px}
+.kick{margin:0;font:600 15px Rajdhani,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--c)}
+h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.lead{margin:0;color:var(--dim);font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:52px;padding:0 26px;font:700 17px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--c);color:#02060c;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn:hover{background:#b9f6ff}
+.btn.ghost{background:rgba(88,230,255,.12);color:var(--c);box-shadow:inset 0 0 0 1px rgba(88,230,255,.4)}
+.btn:disabled{opacity:.6;cursor:progress}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.box{margin:0;padding:14px 16px;border:1px solid rgba(88,230,255,.22);background:rgba(88,230,255,.05);font-size:15px}
+.box h3{margin:0 0 8px;font:700 14px Rajdhani,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.box ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.box q{color:var(--ink)}
+.small{font-size:13px;color:var(--dim);margin:0}
 .byline{margin:0;font:600 14px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
 .byline b{color:var(--c)}
+#err{color:#ffb4b4;min-height:1.4em;margin:0}
 [hidden]{display:none!important}
 @media (max-width:700px){
-  #rail{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:8px;right:8px;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}
-  #rail button{min-width:0;min-height:46px;padding:0 12px;font-size:15px}
-  #rail hr{display:none}
-  #hint{bottom:auto;top:84px}
-  #sig{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 26px);right:auto;left:max(14px,env(safe-area-inset-left));letter-spacing:.18em}
+  #cmd{width:calc(100% - 140px)}
+  #cmd button{display:none}
+  #bin{width:84px;height:62px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 28px))}
+  #talk{top:max(58px,calc(env(safe-area-inset-top) + 54px))}
+  #talk p{font-size:15px}
+  #status .full{display:none}
+  #sig{bottom:auto;right:auto;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:11px;letter-spacing:.14em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -69,610 +84,680 @@ h1{margin:0;font:700 clamp(40px,9vw,68px)/.95 Rajdhani,"Space Grotesk",sans-seri
 <body>
 <video id="cam" class="mirror" autoplay playsinline muted></video>
 <div id="tint" class="fx"></div>
-<canvas id="gl"></canvas>
-<canvas id="hud"></canvas>
+<canvas id="cv"></canvas>
 <div id="scan" class="fx"></div>
 
-<div id="top" hidden>
-  <div id="status">Rohit Verse <span>· standby</span></div>
-  <div id="tools">
-    <button id="flip" type="button" aria-label="Switch between front and back camera">Flip</button>
-    <button id="help" type="button" aria-label="Show controls">?</button>
-  </div>
+<div id="status" class="hud lbl" hidden><span class="full">Rohit Verse · </span>Rovi <span>· standby</span></div>
+<div id="tools" class="hud" hidden>
+  <button id="mic" class="lbl" type="button" aria-pressed="false">Mic off</button>
+  <button id="flip" class="lbl" type="button" aria-label="Switch between front and back camera">Flip</button>
+  <button id="help" class="lbl" type="button" aria-label="Show help">?</button>
 </div>
-<nav id="rail" aria-label="Hologram controls" hidden>
-  <button type="button" data-model="0" class="on">Core</button>
-  <button type="button" data-model="1">Engine</button>
-  <button type="button" data-model="2">Globe</button>
-  <button type="button" data-model="3">Knot</button>
-  <hr>
-  <button type="button" id="bx">Explode</button>
-  <button type="button" id="br">Reset</button>
-</nav>
-<div id="hint" style="opacity:0"></div>
-<div id="sig" hidden>Designed by <b>Rohit</b></div>
+<div id="talk" class="hud" aria-live="polite"><p class="you" id="youLine"></p><p class="rv" id="rvLine"></p></div>
+<form id="cmd" class="hud" hidden>
+  <label for="cmdIn" class="small" style="position:absolute;left:-9999px">Command for Rovi</label>
+  <input id="cmdIn" autocomplete="off" placeholder="Type to Rovi… e.g. make a ball">
+  <button type="submit" class="lbl">Send</button>
+</form>
+<div id="bin" class="hud lbl" hidden><div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Drop to delete</div></div>
+<div id="sig" class="hud" hidden>Designed by <b>Rohit</b></div>
+<div id="hint" class="hud lbl" style="opacity:0"></div>
 <div id="welcome" aria-hidden="true"><div><p>Welcome to</p><h2>Rohit Verse</h2></div></div>
 
 <section id="start" aria-labelledby="t">
   <div class="card">
     <p class="kick">Welcome to Rohit Verse</p>
-    <h1 id="t">Grab holograms with your bare hands</h1>
-    <p class="lead">Pinch a floating 3D model to pick it up. It follows your hand as you move and turn it. Use both hands to stretch it, or pull it apart into its parts.</p>
+    <h1 id="t">Meet Rovi</h1>
+    <p class="lead">Build anything in the air with your hands, then talk to it. Point to draw, pinch to grab, and tell Rovi what to make.</p>
     <div class="row">
-      <button class="btn" id="go" type="button">Start camera</button>
+      <button class="btn" id="go" type="button">Start Rovi</button>
       <button class="btn ghost" id="demo" type="button">Watch demo</button>
+      <button class="btn ghost" id="nocam" type="button">Try without camera</button>
     </div>
     <p id="err" role="status"></p>
-    <ul class="guide">
-      <li><b>Grab</b> — pinch thumb and index on the hologram, then move and turn your hand.</li>
-      <li><b>Push / pull</b> — while holding, move your hand toward the camera to bring it closer.</li>
-      <li><b>Stretch and twist</b> — pinch with both hands and pull apart or rotate.</li>
-      <li><b>Explode</b> — open both palms together, then sweep them apart fast. Bring them back to rebuild.</li>
-      <li><b>Spin / throw</b> — flick an open hand past it to spin it. Throw it off screen to clear it.</li>
-      <li><b>Buttons</b> — point the ring at a button on the left and pinch to press it.</li>
-    </ul>
-    <p class="small">Best accuracy: good light, hands 40–70 cm from the camera, palms facing it. Hand tracking runs in your browser; your video is never uploaded. No camera? Drag to turn, scroll to zoom, double-click to explode.</p>
+    <div class="cols">
+      <div class="box"><h3>Your hands</h3><ul>
+        <li><b>Point</b> your index finger to draw in the air. Close a circle and it becomes a ball; a square becomes a box.</li>
+        <li><b>Pinch</b> anything to grab it. Move it, or let go mid-swing to throw it.</li>
+        <li>While holding, <b>pinch with your other hand</b> and pull apart to resize.</li>
+        <li>Drop it on the <b>bin</b> (bottom right) to delete.</li>
+      </ul></div>
+      <div class="box"><h3>Talk to Rovi</h3><ul>
+        <li><q>Rovi, make a ball</q> · <q>box</q> · <q>car</q> · <q>rope</q></li>
+        <li><q>Make it a rope</q> or <q>make it real</q> for your last drawing</li>
+        <li><q>Drive</q> · <q>stop</q> · <q>slow motion</q> · <q>normal speed</q> · <q>freeze</q></li>
+        <li><q>Zero gravity</q> · <q>gravity on</q> · <q>explode</q> · <q>spin</q></li>
+        <li><q>Bigger</q> · <q>smaller</q> · <q>make it red</q> · <q>zoom in</q> · <q>undo</q> · <q>clear</q></li>
+      </ul></div>
+    </div>
+    <p class="small">Voice works best in Chrome on a computer or Android phone. Chrome turns your voice commands into text using Google's speech service; your camera video stays on your device. You can always type commands instead. No camera? Drag with the mouse or a finger to draw and move things.</p>
     <p class="byline">Designed by <b>Rohit</b></p>
-    <p class="small">Idea from <a href="https://github.com/Ramazanm1nd3R/hands-detect-figer-motion" target="_blank" rel="noopener">hands-detect-figer-motion</a> by Ramazanm1nd3R.</p>
+    <p class="small">Built with MediaPipe hand tracking and Matter.js physics.</p>
   </div>
 </section>
 
-<script type="importmap">
-{"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "vision":"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
-}}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
 <script type="module">
-import * as THREE from 'three';
-import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-
+const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const { Engine, Bodies, Body, Composite, Constraint, Vertices, Events } = Matter;
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const d2 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const smooth = (t) => t * t * (3 - 2 * t);
-
-// One Euro filter (Casiez et al.): strong smoothing when still, low lag when moving fast.
 class OneEuro {
-  constructor(minCut = 1.2, beta = 0.012, dCut = 1) { this.mc = minCut; this.b = beta; this.dc = dCut; this.x = null; this.dx = 0; }
-  static a(cut, dt) { const r = 2 * Math.PI * cut * dt; return r / (r + 1); }
-  f(v, dt) {
-    if (this.x === null) { this.x = v; return v; }
-    this.dx += OneEuro.a(this.dc, dt) * ((v - this.x) / dt - this.dx);
-    this.x += OneEuro.a(this.mc + this.b * Math.abs(this.dx), dt) * (v - this.x);
-    return this.x;
-  }
+  constructor(mc = 1.2, b = 0.012, dc = 1) { this.mc = mc; this.b = b; this.dc = dc; this.x = null; this.dx = 0; }
+  static a(c, dt) { const r = 2 * Math.PI * c * dt; return r / (r + 1); }
+  f(v, dt) { if (this.x === null) return (this.x = v); this.dx += OneEuro.a(this.dc, dt) * ((v - this.x) / dt - this.dx); this.x += OneEuro.a(this.mc + this.b * Math.abs(this.dx), dt) * (v - this.x); return this.x; }
 }
 
-// ================= 3D scene =================
-const video = $('cam'), hud = $('hud'), hx = hud.getContext('2d');
-const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), alpha: true, antialias: true });
-renderer.setClearColor(0, 0);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, 1, 1, 40000);
+// ================= canvas & view =================
+const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d');
 let vw = innerWidth, vh = innerHeight, dpr = 1;
-const lineMats = [];
-const GLOW = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+const view = { z: 1, zt: 1 };
+const FLOOR = () => vh - 100;
+const toWorld = (p) => ({ x: (p.x - vw / 2) / view.z + vw / 2, y: (p.y - vh / 2) / view.z + vh / 2 });
+const toScreen = (p) => ({ x: (p.x - vw / 2) * view.z + vw / 2, y: (p.y - vh / 2) * view.z + vh / 2 });
 
-const VS = `varying vec3 vN; varying vec3 vV;
-void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`;
-const FS = `uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV;
-void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.); gl_FragColor = vec4(c * (0.05 + f * 0.75) * o, 1.); }`;
-
-function lines(pos, color, w = 1.7) {
-  const g = new LineSegmentsGeometry().setPositions(pos);
-  const core = new LineMaterial({ color, linewidth: w, ...GLOW });
-  const halo = new LineMaterial({ color, linewidth: w * 5, ...GLOW });
-  core.userData.k = 1; halo.userData.k = 0.13;
-  lineMats.push(core, halo);
-  const grp = new THREE.Group();
-  for (const m of [halo, core]) { const l = new LineSegments2(g, m); l.frustumCulled = false; grp.add(l); }
-  return grp;
-}
-function fill(geo, color) {
-  const m = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(color) }, o: { value: 1 } }, vertexShader: VS, fragmentShader: FS, ...GLOW, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; return mesh;
-}
-const edgesPos = (g, th = 1) => Array.from(new THREE.EdgesGeometry(g, th).attributes.position.array);
-const wirePos = (g) => Array.from(new THREE.WireframeGeometry(g).attributes.position.array);
-function circle(r, n = 64, plane = 'xz', off = 0) {
-  const out = [], p = (t) => { const c = r * Math.cos(t), s = r * Math.sin(t); return plane === 'xz' ? [c, off, s] : plane === 'xy' ? [c, s, off] : [off, c, s]; };
-  for (let i = 0; i < n; i++) out.push(...p(i / n * Math.PI * 2), ...p((i + 1) / n * Math.PI * 2));
-  return out;
-}
-const C = '#58e6ff', W = '#b9f6ff';
-function part({ pos, geo, dir = [0, 0, 0], grow = 0, color = C, spin = 0, axis = 'y', at = [0, 0, 0] }) {
-  const g = new THREE.Group();
-  if (pos) g.add(lines(pos, color));
-  if (geo) g.add(fill(geo, color));
-  g.position.set(...at);
-  g.userData = { base: V(...at), dir: V(...dir), grow, spin, axis };
-  return g;
-}
-
-function buildCore() {
-  const m = new THREE.Group();
-  m.add(part({ pos: edgesPos(new THREE.IcosahedronGeometry(0.34)), geo: new THREE.IcosahedronGeometry(0.34), color: W }));
-  m.add(part({ pos: circle(0.6, 80, 'xy'), dir: [0, 0, 0.75], spin: 0.7, axis: 'z' }));
-  m.add(part({ pos: circle(0.6, 80, 'xz'), dir: [0, 0.75, 0], spin: -0.5, axis: 'y' }));
-  m.add(part({ pos: circle(0.6, 80, 'yz'), dir: [0.75, 0, 0], spin: 0.45, axis: 'x' }));
-  m.add(part({ pos: edgesPos(new THREE.DodecahedronGeometry(1)), grow: 0.5 }));
-  for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
-    m.add(part({ pos: edgesPos(new THREE.OctahedronGeometry(0.08)), geo: new THREE.OctahedronGeometry(0.08), color: W, at: d.map((v) => v * 0.8), dir: d.map((v) => v * 0.9) }));
-  }
-  return m;
-}
-function buildEngine() {
-  const m = new THREE.Group();
-  [-0.64, -0.32, 0, 0.32, 0.64].forEach((y, i) => {
-    const pos = [...circle(0.78, 72, 'xz'), ...circle(0.4, 48, 'xz')], N = i % 2 ? 10 : 14;
-    for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pos.push(0.4 * Math.cos(a), 0, 0.4 * Math.sin(a), 0.78 * Math.cos(a + 0.3), 0, 0.78 * Math.sin(a + 0.3)); }
-    m.add(part({ pos, geo: new THREE.CylinderGeometry(0.78, 0.78, 0.03, 48, 1, true), at: [0, y, 0], dir: [0, y * 1.9, 0], spin: i % 2 ? 1.3 : -1.3 }));
-  });
-  m.add(part({ pos: edgesPos(new THREE.CylinderGeometry(0.12, 0.12, 1.7, 12)), geo: new THREE.CylinderGeometry(0.12, 0.12, 1.7, 16), color: W }));
-  const hp = [...circle(0.95, 72, 'xz', 0.8), ...circle(0.95, 72, 'xz', -0.8)];
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; hp.push(0.95 * Math.cos(a), 0.8, 0.95 * Math.sin(a), 0.95 * Math.cos(a), -0.8, 0.95 * Math.sin(a)); }
-  m.add(part({ pos: hp, grow: 0.4 }));
-  return m;
-}
-function buildGlobe() {
-  const m = new THREE.Group(), R = 0.85;
-  const hemi = (s) => {
-    const pos = [];
-    for (let j = 1; j <= 3; j++) { const lat = s * j / 4 * Math.PI / 2; pos.push(...circle(R * Math.cos(lat), 64, 'xz', R * Math.sin(lat))); }
-    for (let k = 0; k < 12; k++) {
-      const lo = k / 12 * Math.PI * 2, p = (a) => [R * Math.cos(a) * Math.cos(lo), s * R * Math.sin(a), R * Math.cos(a) * Math.sin(lo)];
-      for (let q = 0; q < 8; q++) pos.push(...p(q / 8 * Math.PI / 2), ...p((q + 1) / 8 * Math.PI / 2));
-    }
-    return pos;
-  };
-  m.add(part({ pos: hemi(1), geo: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), dir: [0, 0.6, 0] }));
-  m.add(part({ pos: hemi(-1), geo: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), dir: [0, -0.6, 0] }));
-  m.add(part({ pos: circle(R, 96, 'xz'), color: W }));
-  m.add(part({ pos: edgesPos(new THREE.IcosahedronGeometry(0.24, 1)), geo: new THREE.IcosahedronGeometry(0.24, 1), color: W }));
-  const ring = part({ pos: circle(1.3, 110, 'xz'), grow: 0.3, spin: 0.5 });
-  ring.rotation.set(0.45, 0, 0.2);
-  m.add(ring);
-  return m;
-}
-function buildKnot() {
-  const m = new THREE.Group();
-  m.add(part({ pos: wirePos(new THREE.TorusKnotGeometry(0.55, 0.15, 90, 6, 2, 3)), geo: new THREE.TorusKnotGeometry(0.55, 0.15, 160, 12, 2, 3), grow: 0.3 }));
-  return m;
-}
-const MODELS = [['Core', buildCore], ['Engine', buildEngine], ['Globe', buildGlobe], ['Knot', buildKnot]].map(([name, b]) => {
-  const obj = b(); obj.visible = false; obj.userData.name = name;
-  obj.userData.mats = []; obj.userData.fills = [];
-  obj.traverse((o) => { if (o.material?.isLineMaterial) obj.userData.mats.push(o.material); else if (o.material?.uniforms?.o) obj.userData.fills.push(o.material); });
-  return obj;
-});
-const holder = new THREE.Group();
-scene.add(holder);
-MODELS.forEach((m) => holder.add(m));
-
-const grid = new THREE.GridHelper(1, 40, 0x58e6ff, 0x58e6ff);
-grid.material.transparent = true; grid.material.opacity = 0.12; grid.material.depthWrite = false;
-scene.add(grid);
-
+// ================= physics =================
+const engine = Engine.create();
+const world = engine.world;
+engine.gravity.y = 1;
+const walls = {
+  floor: Bodies.rectangle(0, 0, 60000, 100, { isStatic: true, friction: 0.8 }),
+  left: Bodies.rectangle(0, 0, 100, 60000, { isStatic: true }),
+  right: Bodies.rectangle(0, 0, 100, 60000, { isStatic: true }),
+};
+Composite.add(world, Object.values(walls));
 function resize() {
   vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
-  camera.aspect = vw / vh;
-  camera.position.set(0, 0, (vh / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  camera.updateProjectionMatrix();
-  for (const m of lineMats) m.resolution.set(vw, vh);
-  hud.width = vw * dpr; hud.height = vh * dpr; hx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  grid.scale.setScalar(Math.max(vw, vh) * 3); grid.position.set(0, -vh * 0.42, -vh * 0.6);
+  cv.width = vw * dpr; cv.height = vh * dpr;
+  Body.setPosition(walls.floor, { x: vw / 2, y: FLOOR() + 50 });
+  Body.setPosition(walls.left, { x: -50, y: vh / 2 });
+  Body.setPosition(walls.right, { x: vw + 50, y: vh / 2 });
 }
 addEventListener('resize', resize);
 resize();
 
-// ================= hologram state =================
-const BASE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, -0.5, 0.1));
-const O = { x: vw / 2, y: vh * 0.47, s: 1, q: BASE_Q.clone(), vx: 0, vy: 0, w: V(0, 0.35, 0), wHold: V(), ex: 0, exT: 0, model: 0, alpha: 0, gone: false, goneT: 0, mode: 'free', gkey: '', ref: null, spread: [], exAt: 0 };
-const R0 = () => Math.min(vw, vh) * 0.17;
-const rad = () => R0() * O.s;
-const qTmp = new THREE.Quaternion(), vTmp = V();
+const PALETTE = ['#58e6ff', '#ff5fd2', '#ffe066', '#6dffb0', '#b49bff', '#ff9e5e'];
+const COLORS = { red: '#ff4d5e', blue: '#4d8bff', green: '#4dff88', yellow: '#ffe066', pink: '#ff5fd2', purple: '#b49bff', violet: '#b49bff', orange: '#ff9e5e', white: '#ffffff', cyan: '#58e6ff', gold: '#ffc94d', golden: '#ffc94d', silver: '#cfd8e3', aqua: '#58e6ff' };
+let colorIdx = 0, ink = '#58e6ff', nextOid = 1;
+const nextColor = () => PALETTE[colorIdx++ % PALETTE.length];
+let objs = [], selected = null, particles = [];
 
-function setModel(i) {
-  O.model = i; O.alpha = 0; O.ex = O.exT = 0;
-  MODELS.forEach((m, k) => (m.visible = k === i));
-  document.querySelectorAll('#rail [data-model]').forEach((b) => b.classList.toggle('on', +b.dataset.model === i));
-  $('bx').classList.remove('on');
+function addObj(o) { o.id = nextOid++; o.k = 1; objs.push(o); select(o); const c = center(o); burst(c.x, c.y, o.color, 18); return o; }
+function select(o) { selected = o; }
+function bodiesOf(o) {
+  if (o.kind === 'rope') return [...o.nodes, ...o.cons, o.pin];
+  if (o.kind === 'car') return [o.chassis, ...o.wheels, ...o.axles];
+  return o.body ? [o.body] : [];
 }
-function respawn() {
-  Object.assign(O, { x: vw / 2, y: vh * 0.47, s: 1, vx: 0, vy: 0, alpha: 0, gone: false, ex: 0, exT: 0 });
-  O.q.copy(BASE_Q); O.w.set(0, 0.35, 0); $('bx').classList.remove('on');
+function removeObj(o, fx = true) {
+  if (!o) return;
+  for (const h of allHands()) if (h.grab && h.grab.o === o) releaseGrab(h, true);
+  if (fx) { const c = center(o); burst(c.x, c.y, '#ff6b8a', 26); }
+  Composite.remove(world, bodiesOf(o));
+  objs = objs.filter((x) => x !== o);
+  if (selected === o) selected = objs[objs.length - 1] || null;
 }
-function toggleExplode(v) { O.exT = v ?? (O.exT ? 0 : 1); $('bx').classList.toggle('on', !!O.exT); }
-setModel(0);
-document.querySelectorAll('#rail [data-model]').forEach((b) => (b.onclick = () => setModel(+b.dataset.model)));
-$('bx').onclick = () => toggleExplode();
-$('br').onclick = () => respawn();
+function clearAll() { for (const o of [...objs]) removeObj(o, false); engine.gravity.y = 1; engine.timing.timeScale = 1; view.zt = 1; }
+
+// ----- object kinds -----
+function spawnBall(x, y, r = 38, color = nextColor()) {
+  const b = Bodies.circle(x, y, r, { restitution: 0.72, friction: 0.02, frictionAir: 0.004, density: 0.0015 });
+  Composite.add(world, b); return addObj({ kind: 'ball', body: b, color });
+}
+function spawnBox(x, y, w = 90, h = 90, color = nextColor()) {
+  const b = Bodies.rectangle(x, y, w, h, { restitution: 0.25, friction: 0.5, chamfer: { radius: 6 } });
+  Composite.add(world, b); return addObj({ kind: 'box', body: b, color });
+}
+function resample(pts, step) {
+  const out = [pts[0]]; let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let a = pts[i - 1]; const b = pts[i]; let seg = d2(a, b);
+    while (acc + seg >= step) { const t = (step - acc) / seg; a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; out.push(a); seg = d2(a, b); acc = 0; }
+    acc += seg;
+  }
+  if (d2(out[out.length - 1], pts[pts.length - 1]) > step * 0.4) out.push(pts[pts.length - 1]);
+  return out;
+}
+function spawnTriangle(x, y, r = 50, color = nextColor()) {
+  const b = Bodies.polygon(x, y, 3, r, { restitution: 0.25, friction: 0.5, angle: -Math.PI / 2 });
+  Composite.add(world, b); return addObj({ kind: 'box', body: b, color });
+}
+function spawnRope(pts, color = nextColor()) {
+  const step = 16, P = resample(pts, step), g = Body.nextGroup(true);
+  const nodes = P.map((p) => Bodies.circle(p.x, p.y, 6, { collisionFilter: { group: g }, frictionAir: 0.02, density: 0.002 }));
+  const cons = [];
+  for (let i = 0; i < nodes.length - 1; i++) cons.push(Constraint.create({ bodyA: nodes[i], bodyB: nodes[i + 1], length: step, stiffness: 0.95, damping: 0.05 }));
+  const pin = Constraint.create({ pointA: { x: P[0].x, y: P[0].y }, bodyB: nodes[0], length: 0, stiffness: 1 });
+  Composite.add(world, [...nodes, ...cons, pin]);
+  return addObj({ kind: 'rope', nodes, cons, pin, color });
+}
+function spawnCar(x, y, color = nextColor()) {
+  const g = Body.nextGroup(true), W = clamp(vw * 0.26, 140, 210), H = W * 0.18, R = W * 0.133;
+  const chassis = Bodies.rectangle(x, y, W, H, { collisionFilter: { group: g }, chamfer: { radius: 12 }, density: 0.002, friction: 0.5 });
+  const wheels = [-1, 1].map((s) => Bodies.circle(x + s * W * 0.32, y + H * 0.6, R, { collisionFilter: { group: g }, friction: 0.95, density: 0.0012, restitution: 0.1 }));
+  const axles = wheels.map((w, i) => Constraint.create({ bodyA: chassis, pointA: { x: (i ? 1 : -1) * W * 0.32, y: H * 0.6 }, bodyB: w, length: 0, stiffness: 0.5, damping: 0.1 }));
+  Composite.add(world, [chassis, ...wheels, ...axles]);
+  return addObj({ kind: 'car', chassis, wheels, axles, color, drive: 0, W, H });
+}
+function spawnSketch(pts, color) {
+  let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= pts.length; cy /= pts.length;
+  return addObj({ kind: 'sketch', pts: pts.map((p) => ({ x: p.x - cx, y: p.y - cy })), x: cx, y: cy, s: 1, color });
+}
+const sketchWorld = (o) => o.pts.map((p) => ({ x: o.x + p.x * o.s, y: o.y + p.y * o.s }));
+function makeSolid(o) {
+  const W = resample(sketchWorld(o), 12);
+  const parts = [];
+  for (let i = 0; i < W.length - 1; i++) {
+    const a = W[i], b = W[i + 1], len = d2(a, b); if (len < 1) continue;
+    parts.push(Bodies.rectangle((a.x + b.x) / 2, (a.y + b.y) / 2, len + 6, 9, { angle: Math.atan2(b.y - a.y, b.x - a.x) }));
+  }
+  if (!parts.length) return;
+  const body = parts.length === 1 ? parts[0] : Body.create({ parts });
+  Body.set(body, { friction: 0.5, restitution: 0.2 });
+  Composite.add(world, body);
+  Object.assign(o, { kind: 'solid', body, pts: W.map((p) => ({ x: p.x - body.position.x, y: p.y - body.position.y })), a0: body.angle });
+  const c = center(o); burst(c.x, c.y, o.color, 20);
+}
+function sketchToRope(o) { const pts = sketchWorld(o); const col = o.color; removeObj(o, false); return spawnRope(pts, col); }
+
+function center(o) {
+  if (o.kind === 'sketch') return { x: o.x, y: o.y };
+  if (o.kind === 'rope') return o.nodes[o.nodes.length >> 1].position;
+  if (o.kind === 'car') return o.chassis.position;
+  return o.body.position;
+}
+function solidWorld(o) { const c = Math.cos(o.body.angle - o.a0), s = Math.sin(o.body.angle - o.a0), P = o.body.position; return o.pts.map((p) => ({ x: P.x + p.x * c - p.y * s, y: P.y + p.x * s + p.y * c })); }
+function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy; let t = l ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l : 0; t = clamp(t, 0, 1); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); }
+function polyDist(p, pts) { let m = Infinity; for (let i = 0; i < pts.length - 1; i++) m = Math.min(m, segDist(p, pts[i], pts[i + 1])); return m; }
+
+// what is under a point (world coords)? returns {o, body?, node?}
+function pick(p) {
+  let best = null, bd = 28;
+  const consider = (d, hit) => { if (d < bd) { bd = d; best = hit; } };
+  for (const o of objs) {
+    if (o.kind === 'ball') consider(Math.max(0, d2(p, o.body.position) - o.body.circleRadius), { o, body: o.body });
+    else if (o.kind === 'box') consider(Vertices.contains(o.body.vertices, p) ? 0 : 99, { o, body: o.body });
+    else if (o.kind === 'sketch') consider(polyDist(p, sketchWorld(o)), { o });
+    else if (o.kind === 'solid') consider(polyDist(p, solidWorld(o)), { o, body: o.body });
+    else if (o.kind === 'rope') o.nodes.forEach((n, i) => consider(d2(p, n.position), { o, body: n, node: i }));
+    else if (o.kind === 'car') {
+      consider(Vertices.contains(o.chassis.vertices, p) ? 0 : 99, { o, body: o.chassis });
+      for (const w of o.wheels) consider(Math.max(0, d2(p, w.position) - w.circleRadius), { o, body: w });
+    }
+  }
+  return best;
+}
+function scaleObj(o, f) {
+  const k = clamp(o.k * f, 0.2, 6); f = k / o.k; if (Math.abs(f - 1) < 1e-4) return; o.k = k;
+  if (o.kind === 'sketch') o.s *= f;
+  else if (o.kind === 'ball' || o.kind === 'box') Body.scale(o.body, f, f);
+  else if (o.kind === 'solid') { Body.scale(o.body, f, f); o.pts = o.pts.map((p) => ({ x: p.x * f, y: p.y * f })); }
+}
+
+// ----- particles -----
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 260; particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.5, t: 0, color }); }
+}
+
+// ================= Rovi: voice in & out =================
+const youLine = $('youLine'), rvLine = $('rvLine');
+let muteUntil = 0, voiceOut = true, fadeT = 0;
+function log(who, text) {
+  const el = who === 'you' ? youLine : rvLine;
+  el.innerHTML = ''; const b = document.createElement('b'); b.textContent = who === 'you' ? 'YOU' : 'ROVI'; el.append(b, document.createTextNode(text));
+  el.style.opacity = 1; fadeT = performance.now();
+}
+let voices = [];
+const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch {} };
+try { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); } catch {}
+function pickVoice() {
+  const pref = ['Google UK English Male', 'Google UK English Female', 'Microsoft Ravi', 'Rishi', 'Daniel', 'Google US English'];
+  for (const n of pref) { const v = voices.find((x) => x.name.includes(n)); if (v) return v; }
+  return voices.find((v) => /^en/i.test(v.lang)) || null;
+}
+function say(text) {
+  log('rovi', text);
+  if (!voiceOut || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = 0.95;
+    const v = pickVoice(); if (v) u.voice = v;
+    muteUntil = Date.now() + 8000;
+    u.onstart = () => (rovi.speaking = true);
+    u.onend = u.onerror = () => { rovi.speaking = false; muteUntil = Date.now() + 700; };
+    speechSynthesis.speak(u);
+  } catch {}
+}
+const rovi = { speaking: false, listening: false, heardAt: 0 };
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, wantListen = false;
+function updateMic() { const m = $('mic'); m.textContent = wantListen ? (rovi.listening ? 'Mic on' : 'Mic…') : 'Mic off'; m.classList.toggle('on', wantListen); m.setAttribute('aria-pressed', String(wantListen)); }
+function startListening() {
+  if (!SR) { say('Voice needs Chrome. You can type to me below.'); return; }
+  wantListen = true; updateMic();
+  if (!rec) {
+    rec = new SR(); rec.lang = 'en-IN'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i], t = r[0].transcript;
+        if (Date.now() < muteUntil || rovi.speaking) continue; // never react to Rovi's own voice
+        rovi.heardAt = performance.now();
+        if (r.isFinal) heard(t, false); else { youLine.textContent = t; youLine.style.opacity = 0.6; fadeT = performance.now(); }
+      }
+    };
+    rec.onstart = () => { rovi.listening = true; updateMic(); };
+    rec.onend = () => { rovi.listening = false; updateMic(); if (wantListen) setTimeout(() => { try { rec.start(); } catch {} }, 300); };
+    rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { wantListen = false; updateMic(); say('I cannot hear you. Allow the microphone, or type to me below.'); } };
+  }
+  try { rec.start(); } catch {}
+}
+function stopListening() { wantListen = false; try { rec && rec.stop(); } catch {} updateMic(); }
+$('mic').onclick = () => (wantListen ? stopListening() : startListening());
+
+const WAKE = /^(hey |hi |ok |okay )?(rovi|robi|rovy|roby|roavi|rovee|rovie|ravi|ruby|robbie|roby|groovy|movie)\b[ ,.!]*/;
+function heard(raw, typed) {
+  let t = raw.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return;
+  let woke = false; const m = t.match(WAKE);
+  if (m) { woke = true; t = t.slice(m[0].length).trim(); }
+  if (!t) { log('you', raw); say('Yes, Rohit?'); return; }
+  const reply = command(t);
+  if (reply) { log('you', raw); say(reply); }
+  else if (woke || typed) { log('you', raw); say("Sorry, I didn't get that. Say help to hear what I can do."); }
+}
+function spawnPoint(r = 40) {
+  const h = allHands().find((x) => x.visible !== false && x.tipW);
+  const p = h ? { ...h.tipW } : { x: vw / 2 + (Math.random() - 0.5) * 120, y: vh * 0.32 };
+  p.y = Math.min(p.y, FLOOR() - r - 10); p.x = clamp(p.x, r + 10, vw - r - 10);
+  return p;
+}
+function command(t) {
+  const has = (...w) => w.some((x) => new RegExp('\\b' + x + '\\b').test(t));
+  const sel = selected && objs.includes(selected) ? selected : null;
+  const colorWord = Object.keys(COLORS).find((c) => has(c));
+  const cars = objs.filter((o) => o.kind === 'car');
+  const car = sel && sel.kind === 'car' ? sel : cars[cars.length - 1];
+  const named = (o) => (o.kind === 'sketch' ? 'drawing' : o.kind);
+
+  if (has('zoom')) {
+    if (has('out')) { view.zt = clamp(view.zt / 1.3, 0.4, 3); return 'Zooming out.'; }
+    if (has('reset', 'normal')) { view.zt = 1; return 'Normal view.'; }
+    view.zt = clamp(view.zt * 1.3, 0.4, 3); return 'Zooming in.';
+  }
+  if (has('clear', 'clean', 'reset', 'wipe')) { clearAll(); return 'All clear.'; }
+  if (has('undo')) { const o = objs[objs.length - 1]; if (!o) return 'Nothing to undo.'; removeObj(o); return 'Undone.'; }
+  if (has('delete', 'remove', 'destroy', 'erase', 'trash')) { if (!sel) return 'Nothing selected. Grab something first.'; const n = named(sel); removeObj(sel); return `Deleted the ${n}.`; }
+  if (has('gravity', 'float', 'floating', 'weightless', 'space')) {
+    if (has('reverse', 'flip', 'upside', 'invert')) { engine.gravity.y = -1; return 'Gravity reversed.'; }
+    if (has('zero', 'no', 'off', 'float', 'floating', 'weightless', 'space')) { engine.gravity.y = 0; return 'Zero gravity.'; }
+    if (has('low', 'moon')) { engine.gravity.y = 0.25; return 'Moon gravity.'; }
+    engine.gravity.y = 1; return 'Gravity back on.';
+  }
+  if (has('slow', 'slowly', 'slower')) { engine.timing.timeScale = 0.25; return 'Slow motion.'; }
+  if (has('freeze', 'pause')) { engine.timing.timeScale = 0; return 'Frozen.'; }
+  if (has('normal speed', 'speed up', 'faster', 'resume', 'unfreeze', 'real time', 'play')) { engine.timing.timeScale = 1; return 'Normal speed.'; }
+  if (has('explode', 'boom', 'blast', 'scatter', 'bang')) {
+    const c = { x: vw / 2, y: FLOOR() };
+    for (const b of Composite.allBodies(world)) { if (b.isStatic) continue; const dx = b.position.x - c.x, dy = b.position.y - c.y, l = Math.hypot(dx, dy) || 1; Body.setVelocity(b, { x: b.velocity.x + (dx / l) * 18, y: b.velocity.y + (dy / l) * 18 - 6 }); }
+    burst(c.x, c.y - 40, '#ffb547', 60); return 'Boom.';
+  }
+  if (colorWord && (has('paint', 'colour', 'color', 'turn', 'change', 'it', 'this', 'that'))) {
+    if (has('ink', 'pen', 'brush', 'draw', 'drawing colour', 'drawing color') && !has('it', 'this', 'that')) { ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
+    if (!sel) { ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
+    sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`;
+  }
+  if (has('drive', 'go', 'forward', 'accelerate')) { if (!car) return 'Make a car first.'; car.drive = 1; return 'Driving.'; }
+  if (has('reverse', 'backward', 'backwards')) { if (!car) return 'Make a car first.'; car.drive = -1; return 'Reversing.'; }
+  if (has('stop', 'brake', 'halt')) { if (!cars.length) return 'Nothing to stop.'; cars.forEach((c) => (c.drive = 0)); return 'Stopped.'; }
+  if (has('car', 'vehicle', 'truck')) { const p = spawnPoint(60); spawnCar(clamp(p.x, 140, vw - 140), Math.min(p.y, FLOOR() - 90), colorWord ? COLORS[colorWord] : undefined); return 'Car ready. Say drive.'; }
+  if (has('rope', 'chain', 'string', 'swing')) {
+    if (sel && sel.kind === 'sketch') { sketchToRope(sel); return 'Your drawing is a rope now.'; }
+    const p = spawnPoint(); const top = { x: p.x, y: 40 }, pts = [];
+    for (let i = 0; i <= 20; i++) pts.push({ x: top.x, y: top.y + (vh * 0.42 * i) / 20 });
+    spawnRope(pts, colorWord ? COLORS[colorWord] : undefined); return 'Rope ready. Grab it and swing.';
+  }
+  if (has('ball', 'balls', 'sphere', 'circle', 'bubble')) { const p = spawnPoint(); spawnBall(p.x, p.y, 38, colorWord ? COLORS[colorWord] : undefined); return colorWord ? `A ${colorWord} ball.` : 'Ball ready.'; }
+  if (has('box', 'cube', 'square', 'block', 'crate')) { const p = spawnPoint(50); spawnBox(p.x, p.y, 90, 90, colorWord ? COLORS[colorWord] : undefined); return 'Box ready.'; }
+  if (has('real', 'solid', 'drop', 'fall', 'physics', 'physical', 'alive')) {
+    const s = sel && sel.kind === 'sketch' ? sel : [...objs].reverse().find((o) => o.kind === 'sketch');
+    if (!s) return 'Draw something first, then say make it real.'; makeSolid(s); select(s); return "It's real now.";
+  }
+  if (has('bigger', 'larger', 'grow', 'enlarge', 'increase', 'huge', 'big')) { if (!sel) return 'Grab something first.'; scaleObj(sel, 1.4); return 'Bigger.'; }
+  if (has('smaller', 'shrink', 'reduce', 'tiny', 'decrease', 'small')) { if (!sel) return 'Grab something first.'; scaleObj(sel, 0.7); return 'Smaller.'; }
+  if (has('spin', 'rotate', 'twirl', 'turn')) { const b = sel && (sel.body || sel.chassis); if (!b) return 'Grab something that can spin.'; Body.setAngularVelocity(b, 0.45); return 'Spinning.'; }
+  if (colorWord) { if (sel) { sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`; } ink = COLORS[colorWord]; return `Ink is ${colorWord}.`; }
+  if (has('who are you', 'your name', 'what are you')) return "I'm Rovi, designed by Rohit for Rohit Verse.";
+  if (has('help', 'what can you do', 'commands')) { $('start').classList.remove('hide'); return 'Point to draw, pinch to grab. Say ball, box, rope, car, drive, slow motion, zero gravity, explode, bigger, red, or clear.'; }
+  if (has('thank', 'thanks', 'shukriya', 'dhanyavad')) return 'Anytime, Rohit.';
+  if (has('hello', 'hi', 'hey', 'namaste')) return 'Hello Rohit. Rovi online.';
+  return null;
+}
+$('cmd').onsubmit = (e) => { e.preventDefault(); const v = $('cmdIn').value.trim(); if (v) heard(v, true); $('cmdIn').value = ''; $('cmdIn').blur(); };
 
 // ================= hands =================
-const PALM = [0, 5, 9, 13, 17], TIPS = [4, 8, 12, 16, 20];
+const PALM = [0, 5, 9, 13, 17];
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-let hands = [], nextId = 1, mirror = true, facing = 'user', stream = null, landmarker = null;
-const M4 = new THREE.Matrix4(), qm = new THREE.Quaternion();
-
-function toScreen(lm) {
-  const s = Math.max(vw / video.videoWidth, vh / video.videoHeight);
-  const dw = video.videoWidth * s, dh = video.videoHeight * s;
+const FINGERS = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]];
+let hands = [], mirror = true, facing = 'user', stream = null, landmarker = null;
+const v3 = (a, b) => ({ x: b.x - a.x, y: b.y - a.y, z: b.z - a.z });
+const len3 = (v) => Math.hypot(v.x, v.y, v.z);
+const dist3 = (a, b) => len3(v3(a, b));
+function camToScreen(lm) {
+  const s = Math.max(vw / video.videoWidth, vh / video.videoHeight), dw = video.videoWidth * s, dh = video.videoHeight * s;
   return { x: (vw - dw) / 2 + (mirror ? 1 - lm.x : lm.x) * dw, y: (vh - dh) / 2 + lm.y * dh };
 }
-
 class Hand {
   constructor() {
-    this.id = nextId++;
     this.f = Array.from({ length: 42 }, () => new OneEuro(1.2, 0.012, 1));
-    this.q = new THREE.Quaternion(); this.qInit = false;
-    this.pinch = false; this.pc = 0; this.grab = false; this.consumed = false;
-    this.vel = { x: 0, y: 0 }; this.cur = null; this.ratio = 1; this.open = 1; this.t = 0; this.seen = 0;
+    this.pinch = false; this.pc = 0; this.point = false; this.ptc = 0; this.ratio = 1;
+    this.grab = null; this.stroke = null; this.t = 0; this.seen = 0;
   }
-  update(lm, wl, now) {
-    const dt = this.t ? clamp((now - this.t) / 1000, 1 / 240, 0.2) : 1 / 30;
-    this.t = this.seen = now;
-    this.pts = lm.map((l, i) => { const p = toScreen(l); return { x: this.f[i * 2].f(p.x, dt), y: this.f[i * 2 + 1].f(p.y, dt) }; });
-    // world landmarks (metres) in screen-aligned axes: x right, y up, z toward viewer
-    const P = (i) => V(mirror ? -wl[i].x : wl[i].x, -wl[i].y, -wl[i].z);
-    const xA = P(5).sub(P(17)).normalize(), yT = P(9).sub(P(0)).normalize();
-    const zA = V().crossVectors(xA, yT).normalize(), yA = V().crossVectors(zA, xA);
-    qm.setFromRotationMatrix(M4.makeBasis(xA, yA, zA));
-    if (!this.qInit) { this.q.copy(qm); this.qInit = true; }
-    else this.q.slerp(qm, ease(5 + this.q.angleTo(qm) * 45, dt));
-    // pinch with hysteresis + 2-frame debounce
-    const palmLen = P(0).distanceTo(P(9)) || 1;
-    this.ratio = P(4).distanceTo(P(8)) / palmLen;
-    const want = this.pinch ? this.ratio < 0.42 : this.ratio < 0.3;
-    if (want !== this.pinch) { if (++this.pc >= 2) { this.pinch = want; this.pc = 0; if (want) this.justPinched = true; else this.justReleased = true; } } else this.pc = 0;
-    const cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
-    if (this.cur) { this.vel.x += ((cur.x - this.cur.x) / dt - this.vel.x) * 0.5; this.vel.y += ((cur.y - this.cur.y) / dt - this.vel.y) * 0.5; }
-    this.cur = cur;
+  update(lm, w, now) {
+    const dt = this.t ? clamp((now - this.t) / 1000, 1 / 240, 0.2) : 1 / 30; this.t = this.seen = now;
+    this.pts = lm.map((l, i) => { const p = camToScreen(l); return { x: this.f[i * 2].f(p.x, dt), y: this.f[i * 2 + 1].f(p.y, dt) }; });
+    const palmLen = dist3(w[0], w[9]) || 1;
+    this.ratio = dist3(w[4], w[8]) / palmLen;
+    const wantP = this.pinch ? this.ratio < 0.42 : this.ratio < 0.3;
+    if (wantP !== this.pinch) { if (++this.pc >= 2) { this.pinch = wantP; this.pc = 0; if (wantP) this.justPinched = true; } } else this.pc = 0;
+    // which fingers are straight?
+    const ext = FINGERS.map(([m, p, t]) => { const u = v3(w[m], w[p]), v = v3(w[p], w[t]); const cos = (u.x * v.x + u.y * v.y + u.z * v.z) / ((len3(u) * len3(v)) || 1); return cos > 0.6 && dist3(w[t], w[0]) > dist3(w[p], w[0]) * 1.12; });
+    const wantPt = ext[0] && !ext[1] && !ext[2] && !ext[3] && !this.pinch;
+    if (wantPt !== this.point) { if (++this.ptc >= (wantPt ? 3 : 4)) { this.point = wantPt; this.ptc = 0; } } else this.ptc = 0;
+    this.tip = this.pts[8];
+    this.cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
     let cx = 0, cy = 0; for (const i of PALM) { cx += this.pts[i].x / 5; cy += this.pts[i].y / 5; }
-    this.palm = { x: cx, y: cy };
-    this.size = Math.max(d2(this.pts[0], this.pts[9]), d2(this.pts[5], this.pts[17]) * 1.25);
-    const c = V(); for (const i of PALM) c.add(P(i)); c.multiplyScalar(0.2);
-    let s = 0; for (const i of TIPS) s += P(i).distanceTo(c);
-    this.open = clamp((s / 5 / palmLen - 0.7) / 0.35, 0, 1);
+    this.palm = { x: cx, y: cy }; this.size = d2(this.pts[0], this.pts[9]);
   }
 }
-
 function onResults(res, now) {
   const dets = (res.landmarks || []).map((lm, i) => {
-    let x = 0, y = 0; for (const k of PALM) { const p = toScreen(lm[k]); x += p.x / 5; y += p.y / 5; }
-    return { lm, wl: res.worldLandmarks[i], c: { x, y } };
+    let x = 0, y = 0; for (const k of PALM) { const p = camToScreen(lm[k]); x += p.x / 5; y += p.y / 5; }
+    return { lm, w: res.worldLandmarks[i], c: { x, y } };
   });
-  // keep identities by nearest palm, so a hand keeps its grab when the other hand moves
   const pairs = [];
   for (const h of hands) dets.forEach((d, i) => pairs.push([d2(h.palm, d.c), h, i]));
   pairs.sort((a, b) => a[0] - b[0]);
-  const usedH = new Set(), usedD = new Set();
-  for (const [d, h, i] of pairs) {
-    if (usedH.has(h) || usedD.has(i) || d > Math.max(vw * 0.3, h.size * 3)) continue;
-    h.update(dets[i].lm, dets[i].wl, now); usedH.add(h); usedD.add(i);
-  }
-  dets.forEach((d, i) => { if (!usedD.has(i) && hands.length < 2) { const h = new Hand(); h.update(d.lm, d.wl, now); hands.push(h); } });
+  const uH = new Set(), uD = new Set();
+  for (const [d, h, i] of pairs) { if (uH.has(h) || uD.has(i) || d > Math.max(vw * 0.3, h.size * 3)) continue; h.update(dets[i].lm, dets[i].w, now); uH.add(h); uD.add(i); }
+  dets.forEach((d, i) => { if (!uD.has(i) && hands.length < 2) { const h = new Hand(); h.update(d.lm, d.w, now); hands.push(h); } });
 }
-function prune(now) { hands = hands.filter((h) => now - h.seen < 300); }
-
 function detectLoop() {
   const run = () => {
-    if (landmarker && video.readyState >= 2 && video.videoWidth) {
-      const t = performance.now();
-      try { onResults(landmarker.detectForVideo(video, t), t); } catch (e) { console.warn(e); }
-    }
+    if (landmarker && video.readyState >= 2 && video.videoWidth) { const t = performance.now(); try { onResults(landmarker.detectForVideo(video, t), t); } catch (e) { console.warn(e); } }
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(run); else setTimeout(run, 16);
   };
   run();
 }
 
-// ================= demo hands (scripted) =================
-// keys: [time, x, y, pinch, roll°, visible, open]; x/y as fractions of the screen, or 'obj' / 'btn'
-const DEMO_A = [
-  [0, .82, 1.05, 0, 0, 1, 1], [1.2, .53, .51, 0, 0, 1, 1], [1.45, .53, .51, 1, 0, 1, 0],
-  [2.9, .30, .42, 1, 40, 1, 0], [3.1, .30, .42, 0, 40, 1, 1], [3.6, .30, .42, 0, 0, 1, 1], [3.8, .30, .42, 1, 0, 1, 0],
-  [4.6, .34, .44, 1, 0, 1, 0], [6.0, .24, .38, 1, 0, 1, 0], [6.2, .24, .38, 0, 0, 1, 1],
-  [6.8, .44, .52, 0, 0, 1, 1], [7.3, .13, .52, 0, 0, 1, 1], [9.0, .13, .52, 0, 0, 1, 1], [9.6, .44, .52, 0, 0, 1, 1],
-  [10.6, 'btn', 'btn', 0, 0, 1, 1], [10.9, 'btn', 'btn', 1, 0, 1, 0], [11.1, 'btn', 'btn', 0, 0, 1, 1],
-  [12.2, 'obj', 'obj', 0, 0, 1, 1], [12.45, 'obj', 'obj', 1, 0, 1, 0, 'lin'], [12.75, .95, .30, 0, 0, 1, 1, 'lin'], [13.1, 1.3, .22, 0, 0, 1, 1],
-  [13.8, 1.1, 1.1, 0, 0, 0, 1], [15.5, .82, 1.05, 0, 0, 0, 1],
-];
-const DEMO_B = [
-  [0, .9, 1.1, 0, 0, 0, 1], [3.6, .88, .78, 0, 0, 1, 1], [4.4, .64, .52, 0, 0, 1, 1], [4.6, .64, .52, 1, 0, 1, 0],
-  [6.0, .76, .62, 1, 0, 1, 0], [6.2, .76, .62, 0, 0, 1, 1], [6.8, .56, .52, 0, 0, 1, 1], [7.3, .87, .52, 0, 0, 1, 1],
-  [9.0, .87, .52, 0, 0, 1, 1], [9.6, .56, .52, 0, 0, 1, 1], [10.3, .95, 1.1, 0, 0, 0, 1], [15.5, .9, 1.1, 0, 0, 0, 1],
-];
-const DEMO_LEN = 15.5;
-class VHand {
-  constructor(keys) { this.keys = keys; this.id = nextId++; this.q = new THREE.Quaternion(); this.vel = { x: 0, y: 0 }; this.cur = null; this.pinch = false; this.grab = false; this.consumed = false; this.loop = -1; }
-  pos(k, i) {
-    if (k[i] === 'obj') return i === 1 ? O.x + 10 : O.y + 12;
-    if (k[i] === 'btn') { const b = document.querySelector(`#rail [data-model="${(this.loop + 1) % MODELS.length}"]`).getBoundingClientRect(); return i === 1 ? b.left + b.width * 0.55 : b.top + b.height / 2; }
-    return (i === 1 ? vw : vh) * k[i];
-  }
-  update(T, dt) {
-    const loop = Math.floor(T / DEMO_LEN), t = T % DEMO_LEN;
-    if (loop !== this.loop) { this.loop = loop; }
-    const K = this.keys; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
-    const a = K[i], b = K[i + 1], u0 = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), u = a[7] ? u0 : smooth(u0);
-    // resolve moving targets (the hologram, a button) once per segment
-    if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = [this.cur ? this.cur.x : this.pos(a, 1), this.cur ? this.cur.y : this.pos(a, 2)]; this.B = [this.pos(b, 1), this.pos(b, 2)]; }
-    const x = this.A[0] + (this.B[0] - this.A[0]) * u, y = this.A[1] + (this.B[1] - this.A[1]) * u;
-    const cur = { x, y };
-    if (this.cur) { this.vel.x += ((x - this.cur.x) / dt - this.vel.x) * 0.6; this.vel.y += ((y - this.cur.y) / dt - this.vel.y) * 0.6; }
-    this.cur = cur; this.palm = { x, y: y + 40 };
-    const p = !!a[3];
-    if (p !== this.pinch) { this.pinch = p; if (p) this.justPinched = true; else this.justReleased = true; }
-    this.visible = !!a[5]; this.open = a[6]; this.ratio = p ? 0.15 : 0.8;
-    this.q.setFromAxisAngle(V(0, 0, 1), -THREE.MathUtils.degToRad(a[4] + (b[4] - a[4]) * u));
-    this.size = Math.min(vw, vh) * 0.16; this.seen = performance.now();
+// mouse / touch acts like a hand: press on something to grab it, press on empty space to draw
+const mouse = { visible: false, pinch: false, point: false, grab: null, stroke: null, isMouse: true };
+addEventListener('pointerdown', (e) => {
+  if (e.target !== cv || mouse.visible) return;
+  const p = { x: e.clientX, y: e.clientY }; Object.assign(mouse, { visible: true, cur: p, tip: p, pid: e.pointerId });
+  if (pick(toWorld(p))) { mouse.pinch = true; mouse.justPinched = true; } else mouse.point = true;
+});
+addEventListener('pointermove', (e) => { if (mouse.visible && e.pointerId === mouse.pid) { mouse.cur = mouse.tip = { x: e.clientX, y: e.clientY }; } });
+const mUp = (e) => { if (mouse.visible && e.pointerId === mouse.pid) { mouse.pinch = mouse.point = false; mouse.release = true; } };
+addEventListener('pointerup', mUp); addEventListener('pointercancel', mUp);
+addEventListener('wheel', (e) => { if (e.target === cv) view.zt = clamp(view.zt * Math.exp(-e.deltaY * 0.001), 0.4, 3); }, { passive: true });
+
+// ================= demo (scripted hand + commands) =================
+let demo = null;
+function demoScript() {
+  const K = []; const P = (fx, fy) => () => ({ x: vw * fx, y: vh * fy });
+  K.push({ t: 0, p: P(0.2, 1.1), pose: 'hidden' }, { t: 1.2, p: P(0.22, 0.28), pose: 'idle' });
+  for (let i = 0; i <= 12; i++) K.push({ t: 1.5 + i * 0.15, p: P(0.22 + 0.033 * i, 0.27 + Math.sin(i * 0.9) * 0.04), pose: 'point', lin: true });
+  K.push({ t: 3.32, p: P(0.62, 0.27 + Math.sin(12 * 0.9) * 0.04), pose: 'idle' }, { t: 3.5, p: P(0.62, 0.3), pose: 'idle' }, { t: 4.4, p: () => ({ x: vw * 0.8 + Math.min(vw, vh) * 0.075, y: vh * 0.45 }), pose: 'idle' });
+  for (let i = 0; i <= 16; i++) { const a = (i / 16) * (Math.PI * 2 + 0.25); K.push({ t: 4.7 + i * 0.1, p: () => { const r = Math.min(vw, vh) * 0.075; return { x: vw * 0.8 + Math.cos(a) * r, y: vh * 0.45 + Math.sin(a) * r }; }, pose: 'point', lin: true }); }
+  const ball = () => { const b = [...objs].reverse().find((o) => o.kind === 'ball'); return b ? { ...b.body.position } : { x: vw * 0.8, y: vh * 0.6 }; };
+  K.push({ t: 6.32, p: () => { const r = Math.min(vw, vh) * 0.075, a = Math.PI * 2 + 0.25; return { x: vw * 0.8 + Math.cos(a) * r, y: vh * 0.45 + Math.sin(a) * r }; }, pose: 'idle' }, { t: 6.8, p: P(0.35, 0.32), pose: 'idle' }, { t: 12.3, p: P(0.7, 0.4), pose: 'idle' }, { t: 12.8, p: ball, pose: 'idle', track: true }, { t: 13.0, p: ball, pose: 'pinch', track: true });
+  K.push({ t: 13.35, p: P(0.42, 0.2), pose: 'idle', lin: true }, { t: 13.4, p: P(0.4, 0.19), pose: 'idle' }, { t: 14.4, p: P(0.3, 1.1), pose: 'hidden' }, { t: 21, p: P(0.2, 1.1), pose: 'hidden' });
+  const C = [[3.9, 'Rovi, make it a rope'], [7.0, 'Rovi, make a car'], [8.2, 'Drive'], [10.0, 'Slow motion'], [11.6, 'Normal speed'], [14.6, 'Zero gravity'], [15.8, 'Explode'], [17.4, 'Gravity on'], [18.6, 'Stop the car'], [20.0, 'Clear']];
+  return { K, C, len: 21 };
+}
+class DemoHand {
+  constructor(script) { this.S = script; this.pinch = false; this.point = false; this.grab = null; this.stroke = null; this.seg = ''; this.loop = -1; this.ratio = 0.8; }
+  update(T) {
+    const { K, len } = this.S, loop = Math.floor(T / len), t = T % len;
+    let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++;
+    const a = K[i], b = K[i + 1], u0 = clamp((t - a.t) / (b.t - a.t), 0, 1), u = b.lin ? u0 : smooth(u0);
+    if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = this.cur ? { ...this.cur } : a.p(); this.B = b.p(); }
+    if (b.track) this.B = b.p();
+    const p = { x: this.A.x + (this.B.x - this.A.x) * u, y: this.A.y + (this.B.y - this.A.y) * u };
+    this.cur = this.tip = p; this.palm = { x: p.x, y: p.y + 50 };
+    const pose = a.pose; this.visible = pose !== 'hidden';
+    const pin = pose === 'pinch'; if (pin && !this.pinch) this.justPinched = true; this.pinch = pin; this.point = pose === 'point';
+    this.ratio = pin ? 0.15 : 0.8;
   }
 }
-let demoHands = null, demoT = 0;
 
 // ================= interaction =================
-const buttons = [...document.querySelectorAll('#rail button')];
-function buttonAt(p) {
-  if (!p) return null;
-  for (const b of buttons) { const r = b.getBoundingClientRect(); if (r.width && p.x >= r.left - 6 && p.x <= r.right + 6 && p.y >= r.top - 6 && p.y <= r.bottom + 6) return b; }
-  return null;
+const allHands = () => (demo ? [demo.hand] : hands).concat(mouse.visible ? [mouse] : []);
+function inBin(p) { const r = $('bin').getBoundingClientRect(); return r.width && p.x > r.left - 10 && p.x < r.right + 10 && p.y > r.top - 10 && p.y < r.bottom + 10; }
+function startGrab(h, hit) {
+  const p = h.curW; h.grab = { o: hit.o }; select(hit.o);
+  if (hit.o.kind === 'rope' && hit.node === 0) { h.grab.pin = hit.o.pin; return; } // move where the rope hangs from
+  if (hit.body) {
+    const c = Constraint.create({ pointA: { x: p.x, y: p.y }, bodyB: hit.body, pointB: { x: p.x - hit.body.position.x, y: p.y - hit.body.position.y }, length: 0.01, stiffness: 0.18, damping: 0.08 });
+    Composite.add(world, c); h.grab.c = c;
+  } else h.grab.off = { x: hit.o.x - p.x, y: hit.o.y - p.y };
 }
-function interact(list, dt, now) {
-  // air-tap on the rail
+function releaseGrab(h, silent) {
+  const g = h.grab; if (!g) return; h.grab = null;
+  if (g.c) Composite.remove(world, g.c);
+  if (!silent && h.cur && inBin(h.cur)) { removeObj(g.o); say('Deleted.'); }
+}
+function finishStroke(h) {
+  const pts = h.stroke.pts; const col = h.stroke.color; h.stroke = null;
+  if (pts.length < 3) return;
+  let L = 0; for (let i = 1; i < pts.length; i++) L += d2(pts[i - 1], pts[i]); if (L < 30) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  const diag = Math.hypot(x1 - x0, y1 - y0);
+  const closed = d2(pts[0], pts[pts.length - 1]) < Math.max(30, diag * 0.22) && L > diag * 1.8;
+  if (closed) {
+    let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= pts.length; cy /= pts.length;
+    const rs = pts.map((p) => Math.hypot(p.x - cx, p.y - cy)), mean = rs.reduce((a, b) => a + b, 0) / rs.length;
+    const sd = Math.sqrt(rs.reduce((a, r) => a + (r - mean) ** 2, 0) / rs.length);
+    const w = x1 - x0, hgt = y1 - y0, fill = Math.min(w, hgt) / Math.max(w, hgt), nc = corners(pts);
+    if (nc >= 4 && fill > 0.3) { spawnBox((x0 + x1) / 2, (y0 + y1) / 2, w, hgt, col); say('Box.'); return; }
+    if (nc === 3 && fill > 0.3) { spawnTriangle(cx, cy, mean * 1.25, col); say('Triangle.'); return; }
+    if (sd / mean < 0.24 && mean > 16) { spawnBall(cx, cy, mean, col); say('Ball.'); return; }
+  }
+  spawnSketch(pts, col);
+}
+function corners(pts) { // sharp turns around a closed shape (wraps past the start so the first corner counts)
+  let L = 0; for (let i = 1; i < pts.length; i++) L += d2(pts[i - 1], pts[i]);
+  const step = Math.max(6, L / 40), P = resample(pts, step);
+  while (P.length > 3 && d2(P[0], P[P.length - 1]) < step * 0.8) P.pop();
+  const N = P.length; if (N < 8) return 0;
+  const T = P.map((m, i) => { const a = P[(i - 2 + N) % N], c = P[(i + 2) % N]; const t1 = Math.atan2(m.y - a.y, m.x - a.x), t2 = Math.atan2(c.y - m.y, c.x - m.x); return Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))); });
+  let n = 0;
+  for (let i = 0; i < N; i++) { const l = T[(i - 1 + N) % N], r = T[(i + 1) % N]; if (T[i] > 0.85 && T[i] > l && T[i] >= r) n++; }
+  return n;
+}
+function interact(list) {
   for (const h of list) {
-    h.over = buttonAt(h.cur);
-    if (h.justPinched && h.over) { h.over.click(); h.consumed = true; }
+    if (h.visible === false) { if (h.stroke) finishStroke(h); if (h.grab) releaseGrab(h); continue; }
+    h.curW = toWorld(h.cur); h.tipW = toWorld(h.tip);
+    // draw
+    if (h.point && !h.pinch) {
+      if (!h.stroke) h.stroke = { pts: [], color: ink };
+      const last = h.stroke.pts[h.stroke.pts.length - 1];
+      if (!last || d2(last, h.tipW) > 3) h.stroke.pts.push({ ...h.tipW });
+    } else if (h.stroke) finishStroke(h);
+    // grab / resize
+    if (h.justPinched) {
+      const holder = list.find((o) => o !== h && o.grab && o.visible !== false);
+      if (holder) { h.scaleWith = holder; h.sd0 = Math.max(30, d2(h.cur, holder.cur)); h.sk = 1; }
+      else { const hit = pick(h.curW); if (hit) startGrab(h, hit); }
+    }
+    if (!h.pinch) { if (h.grab) releaseGrab(h); h.scaleWith = null; }
+    if (h.grab) {
+      const p = h.curW;
+      if (h.grab.pin) { h.grab.pin.pointA.x = p.x; h.grab.pin.pointA.y = p.y; }
+      else if (h.grab.c) { h.grab.c.pointA.x = p.x; h.grab.c.pointA.y = p.y; }
+      else { h.grab.o.x = p.x + h.grab.off.x; h.grab.o.y = p.y + h.grab.off.y; }
+    }
+    if (h.scaleWith) {
+      if (!h.scaleWith.grab) h.scaleWith = null;
+      else { const k = clamp(d2(h.cur, h.scaleWith.cur) / h.sd0, 0.25, 4); scaleObj(h.scaleWith.grab.o, k / h.sk); h.sk = k; }
+    }
+    h.justPinched = false;
   }
-  for (const b of buttons) b.classList.toggle('hot', list.some((h) => h.over === b));
-
-  // start / end grabs
-  for (const h of list) {
-    if (h.justPinched && !h.consumed && !O.gone) {
-      const near = Math.hypot(h.cur.x - O.x, h.cur.y - O.y) < Math.max(rad() * 1.3, 60);
-      if (near || list.some((o) => o !== h && o.grab)) h.grab = true;
-    }
-    if (!h.pinch) { h.grab = false; h.consumed = false; }
-  }
-  const G = list.filter((h) => h.grab);
-  const key = G.map((h) => h.id).join(',');
-  if (key !== O.gkey) {
-    if (!G.length && O.mode !== 'free' && O.last) {
-      const v = O.last.vel, sp = Math.hypot(v.x, v.y);
-      O.vx = sp > 250 ? v.x : 0; O.vy = sp > 250 ? v.y : 0;
-      O.w.copy(O.wHold);
-    }
-    O.gkey = key;
-    if (G.length === 1) { const h = G[0]; O.ref = { ox: O.x - h.cur.x, oy: O.y - h.cur.y, hq: h.q.clone(), oq: O.q.clone(), size: h.size, s: O.s }; }
-    if (G.length === 2) {
-      const [a, b] = G, mx = (a.cur.x + b.cur.x) / 2, my = (a.cur.y + b.cur.y) / 2;
-      O.ref = { ox: O.x - mx, oy: O.y - my, d: Math.max(30, d2(a.cur, b.cur)), ang: Math.atan2(b.cur.y - a.cur.y, b.cur.x - a.cur.x), s: O.s, oq: O.q.clone() };
-    }
-  }
-  const prevQ = O.q.clone();
-  if (G.length === 1) {
-    const h = G[0], r = O.ref; O.mode = 'grab'; O.last = h;
-    O.x += (h.cur.x + r.ox - O.x) * ease(45, dt); O.y += (h.cur.y + r.oy - O.y) * ease(45, dt);
-    // turn the hologram with the hand: rotation since the grab, amplified 1.5x
-    const dq = h.q.clone().multiply(r.hq.clone().invert());
-    if (dq.w < 0) { dq.x *= -1; dq.y *= -1; dq.z *= -1; dq.w *= -1; }
-    const ang = 2 * Math.acos(clamp(dq.w, -1, 1));
-    if (ang > 1e-4) dq.setFromAxisAngle(vTmp.set(dq.x, dq.y, dq.z).normalize(), ang * 1.5);
-    O.q.slerp(dq.multiply(r.oq), ease(30, dt));
-    // hand closer to camera (bigger) => hologram comes closer
-    O.s += (clamp(r.s * Math.pow(h.size / r.size, 1.4), 0.25, 5) - O.s) * ease(20, dt);
-    O.vx = O.vy = 0;
-  } else if (G.length === 2) {
-    const [a, b] = G, r = O.ref; O.mode = 'stretch'; O.last = a;
-    const mx = (a.cur.x + b.cur.x) / 2, my = (a.cur.y + b.cur.y) / 2;
-    O.x += (mx + r.ox - O.x) * ease(40, dt); O.y += (my + r.oy - O.y) * ease(40, dt);
-    O.s += (clamp(r.s * d2(a.cur, b.cur) / r.d, 0.2, 6) - O.s) * ease(25, dt);
-    const roll = Math.atan2(b.cur.y - a.cur.y, b.cur.x - a.cur.x) - r.ang;
-    O.q.slerp(qTmp.setFromAxisAngle(V(0, 0, 1), -roll).multiply(r.oq), ease(30, dt));
-    O.vx = O.vy = 0;
-  } else {
-    O.mode = 'free';
-    O.x += O.vx * dt; O.y += O.vy * dt;
-    O.vx *= Math.exp(-1.8 * dt); O.vy *= Math.exp(-1.8 * dt);
-    const r = rad(), sp = Math.hypot(O.vx, O.vy);
-    const out = O.x < 0 || O.x > vw || O.y < 0 || O.y > vh;
-    if (!O.gone && ((out && sp > 300) || O.x < -r || O.x > vw + r || O.y < -r || O.y > vh + r)) { O.gone = true; O.goneT = now; }
-    if (O.gone && now - O.goneT > 650) respawn();
-    if (!O.gone && sp < 500) { // drift back into view
-      const m = Math.min(r * 0.7, vw * 0.3);
-      O.vx += ((O.x < m ? m - O.x : O.x > vw - m ? vw - m - O.x : 0)) * 6 * dt;
-      O.vy += ((O.y < m ? m - O.y : O.y > vh - m ? vh - m - O.y : 0)) * 6 * dt;
-    }
-    // flick an open hand past it to spin
-    for (const h of list) {
-      if (h.pinch || h.open < 0.5) continue;
-      const v = Math.hypot(h.vel.x, h.vel.y);
-      if (v > 900 && Math.hypot(h.cur.x - O.x, h.cur.y - O.y) < rad() * 1.8) {
-        const k = ease(6, dt); O.w.y += (h.vel.x / rad()) * 0.6 * k; O.w.x += (h.vel.y / rad()) * 0.6 * k;
-      }
-    }
-    O.w.clampLength(0, 18).multiplyScalar(Math.exp(-0.7 * dt));
-    if (O.w.length() < 0.35) O.w.y += (0.35 - O.w.length()) * ease(1, dt);
-    const a = O.w.length() * dt;
-    if (a > 1e-6) O.q.premultiply(qTmp.setFromAxisAngle(vTmp.copy(O.w).normalize(), a)).normalize();
-  }
-  if (O.mode !== 'free') { // angular velocity while held, for throws
-    const dq = O.q.clone().multiply(prevQ.invert()); if (dq.w < 0) { dq.x *= -1; dq.y *= -1; dq.z *= -1; dq.w *= -1; }
-    const ang = 2 * Math.acos(clamp(dq.w, -1, 1));
-    const wNow = ang > 1e-5 ? V(dq.x, dq.y, dq.z).normalize().multiplyScalar(ang / dt) : V();
-    O.wHold.lerp(wNow, 0.3);
-  }
-
-  // explode: two open palms sweep apart fast; sweep back together to rebuild
-  const open2 = list.length === 2 && list.every((h) => !h.pinch && h.open > 0.5 && h.palm);
-  if (open2) {
-    const d = d2(list[0].palm, list[1].palm);
-    O.spread.push([now, d]); while (O.spread.length && now - O.spread[0][0] > 500) O.spread.shift();
-    const d0 = O.spread[0][1];
-    if (now - O.exAt > 900) {
-      if (!O.exT && d - d0 > vw * 0.22 && d > vw * 0.4) { toggleExplode(1); O.exAt = now; }
-      else if (O.exT && d0 - d > vw * 0.22 && d < vw * 0.3) { toggleExplode(0); O.exAt = now; }
-    }
-  } else O.spread.length = 0;
-
-  for (const h of list) h.justPinched = h.justReleased = false;
+  if (mouse.release) { mouse.release = false; mouse.visible = false; }
+  $('bin').classList.toggle('hot', list.some((h) => h.grab && h.cur && inBin(h.cur)));
 }
 
-// ================= mouse / touch fallback =================
-const ptrs = new Map(); let pinch0 = null;
-addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,#start')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: d2(a, b), s: O.s }; } });
-addEventListener('pointermove', (e) => {
-  const p = ptrs.get(e.pointerId); if (!p) return;
-  if (ptrs.size === 1) {
-    const dx = e.clientX - p.x, dy = e.clientY - p.y, l = Math.hypot(dx, dy);
-    if (l > 0) { O.q.premultiply(qTmp.setFromAxisAngle(V(dy, dx, 0).normalize(), l * 0.008)); O.w.set(dy, dx, 0).multiplyScalar(0.02); }
-  }
-  p.x = e.clientX; p.y = e.clientY;
-  if (ptrs.size === 2 && pinch0) { const [a, b] = [...ptrs.values()]; O.s = clamp(pinch0.s * d2(a, b) / pinch0.d, 0.2, 6); }
+Events.on(engine, 'beforeUpdate', () => {
+  for (const o of objs) if (o.kind === 'car' && o.drive) for (const w of o.wheels) Body.setAngularVelocity(w, o.drive * 0.34);
 });
-const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; };
-addEventListener('pointerup', up); addEventListener('pointercancel', up);
-addEventListener('wheel', (e) => { if (e.target.closest('#start')) return; O.s = clamp(O.s * Math.exp(-e.deltaY * 0.0012), 0.2, 6); }, { passive: true });
-addEventListener('dblclick', (e) => { if (!e.target.closest('button,a,#start')) toggleExplode(); });
 
-// ================= render =================
-function render(dt, now) {
-  const m = MODELS[O.model];
-  O.alpha = Math.min(1, O.alpha + dt * 1.6);
-  O.ex += (O.exT - O.ex) * ease(5, dt);
-  const pop = 0.55 + 0.45 * (1 - Math.pow(1 - O.alpha, 3));
-  holder.position.set(O.x - vw / 2, vh / 2 - O.y, 0);
-  holder.quaternion.copy(O.q);
-  holder.scale.setScalar(Math.max(1, rad() * pop));
-  for (const p of m.children) {
-    const u = p.userData;
-    p.position.copy(u.base).addScaledVector(u.dir, O.ex);
-    p.scale.setScalar(1 + u.grow * O.ex);
-    if (u.spin) p.rotation[u.axis] += u.spin * dt * (0.4 + O.ex * 1.6);
+// ================= drawing =================
+function glow(color, w) { ctx.strokeStyle = color; ctx.globalAlpha = 0.2; ctx.lineWidth = w * 4; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = w; ctx.stroke(); }
+function pathPts(P) { ctx.beginPath(); if (!P.length) return; ctx.moveTo(P[0].x, P[0].y); for (let i = 1; i < P.length - 1; i++) { const mx = (P[i].x + P[i + 1].x) / 2, my = (P[i].y + P[i + 1].y) / 2; ctx.quadraticCurveTo(P[i].x, P[i].y, mx, my); } const l = P[P.length - 1]; ctx.lineTo(l.x, l.y); }
+function drawVerts(V) { ctx.beginPath(); V.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y))); ctx.closePath(); }
+function fillSoft(color, a = 0.14) { ctx.fillStyle = color; ctx.globalAlpha = a; ctx.fill(); ctx.globalAlpha = 1; }
+function drawObj(o, now) {
+  const sel = o === selected;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  if (o.kind === 'ball') {
+    const b = o.body, r = b.circleRadius;
+    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2); fillSoft(o.color); glow(o.color, 3);
+    ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y); ctx.lineTo(b.position.x + Math.cos(b.angle) * r * 0.85, b.position.y + Math.sin(b.angle) * r * 0.85); glow(o.color, 2);
+  } else if (o.kind === 'box') { drawVerts(o.body.vertices); fillSoft(o.color); glow(o.color, 3); }
+  else if (o.kind === 'sketch') { pathPts(sketchWorld(o)); glow(o.color, 4); }
+  else if (o.kind === 'solid') { pathPts(solidWorld(o)); glow(o.color, 4.5); }
+  else if (o.kind === 'rope') {
+    const P = [o.pin.pointA, ...o.nodes.map((n) => n.position)]; pathPts(P); glow(o.color, 4);
+    ctx.beginPath(); ctx.arc(o.pin.pointA.x, o.pin.pointA.y, 7, 0, Math.PI * 2); ctx.fillStyle = o.color; ctx.fill();
+  } else if (o.kind === 'car') {
+    const c = o.chassis; drawVerts(c.vertices); fillSoft(o.color, 0.16); glow(o.color, 3);
+    // cabin outline in the car's own frame
+    const cs = Math.cos(c.angle), sn = Math.sin(c.angle), T = (x, y) => ({ x: c.position.x + x * cs - y * sn, y: c.position.y + x * sn + y * cs });
+    const W = o.W, H = o.H, cab = [T(-W * 0.28, -H / 2), T(-W * 0.14, -H * 1.5), T(W * 0.16, -H * 1.5), T(W * 0.32, -H / 2)];
+    ctx.beginPath(); cab.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); glow(o.color, 3);
+    for (const w of o.wheels) {
+      const r = w.circleRadius; ctx.beginPath(); ctx.arc(w.position.x, w.position.y, r, 0, Math.PI * 2); fillSoft('#02060c', 0.6); glow(o.color, 3);
+      ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = w.angle + k * Math.PI / 3; ctx.moveTo(w.position.x - Math.cos(a) * r * 0.8, w.position.y - Math.sin(a) * r * 0.8); ctx.lineTo(w.position.x + Math.cos(a) * r * 0.8, w.position.y + Math.sin(a) * r * 0.8); } glow(o.color, 1.5);
+    }
   }
-  const held = O.mode !== 'free';
-  const flicker = O.alpha < 1 ? 0.6 + 0.4 * Math.abs(Math.sin(now * 0.04)) : 1;
-  const o = (O.gone ? 0 : 1) * O.alpha * flicker * (held ? 1.25 : 1);
-  for (const mat of m.userData.mats) mat.opacity = Math.min(1, o * mat.userData.k * (mat.userData.k < 1 && held ? 1.8 : 1));
-  for (const f of m.userData.fills) f.uniforms.o.value = o;
-  renderer.render(scene, camera);
+  if (sel) { const c = center(o); ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(c.x, c.y, 14 + 3 * Math.sin(now / 200), 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
 }
-
-function drawHUD(list, now, fps) {
-  hx.clearRect(0, 0, vw, vh);
-  const held = O.mode !== 'free';
-  if (!O.gone && O.alpha > 0.05) {
-    const r = Math.max(40, rad() * 1.32), rot = now / 2600;
-    hx.save(); hx.translate(O.x, O.y); hx.globalAlpha = O.alpha;
-    hx.strokeStyle = held ? 'rgba(255,255,255,.75)' : 'rgba(88,230,255,.45)'; hx.lineWidth = 1;
-    hx.beginPath(); hx.arc(0, 0, r, 0, Math.PI * 2); hx.stroke();
-    for (let i = 0; i < 48; i++) { const a = rot + i / 48 * Math.PI * 2, l = i % 12 === 0 ? 12 : i % 4 === 0 ? 6 : 3; hx.beginPath(); hx.moveTo(Math.cos(a) * r, Math.sin(a) * r); hx.lineTo(Math.cos(a) * (r + l), Math.sin(a) * (r + l)); hx.stroke(); }
-    hx.lineWidth = 2.5; hx.strokeStyle = held ? '#ffffff' : 'rgba(88,230,255,.85)';
-    for (let k = 0; k < 3; k++) { const a = -rot * 1.7 + k * Math.PI * 2 / 3; hx.beginPath(); hx.arc(0, 0, r + 20, a, a + 0.55); hx.stroke(); }
-    hx.restore();
-    // label with a leader line, kept on screen
-    const e = new THREE.Euler().setFromQuaternion(O.q), deg = (v) => Math.round(THREE.MathUtils.radToDeg(v));
-    const right = O.x + r + 200 < vw, sx = right ? 1 : -1;
-    const ax = O.x + sx * r * 0.707, ay = O.y - r * 0.707;
-    const bx = clamp(ax + 34 * sx, right ? 8 : Math.min(218, vw - 8), right ? vw - 218 : vw - 8), by = clamp(ay - 30, 64, vh - 70);
-    hx.globalAlpha = O.alpha; hx.lineWidth = 1; hx.strokeStyle = 'rgba(88,230,255,.7)';
-    hx.beginPath(); hx.moveTo(ax, ay); hx.lineTo(bx, by); hx.lineTo(bx + 160 * sx, by); hx.stroke();
-    hx.font = '600 15px Rajdhani, sans-serif'; hx.textAlign = right ? 'left' : 'right'; hx.fillStyle = '#e6f7ff';
-    hx.fillText(`${MODELS[O.model].userData.name.toUpperCase()} · ${O.mode === 'free' ? 'FLOATING' : O.mode === 'grab' ? 'HELD' : 'STRETCH'}`, bx + 4 * sx, by - 8);
-    hx.font = '500 13px Rajdhani, sans-serif'; hx.fillStyle = 'rgba(143,179,199,.95)';
-    hx.fillText(`SCALE ${O.s.toFixed(2)}×  X ${deg(e.x)}°  Y ${deg(e.y)}°  Z ${deg(e.z)}°`, bx + 4 * sx, by + 16);
-    if (O.ex > 0.05) hx.fillText(`EXPLODED ${Math.round(O.ex * 100)}%`, bx + 4 * sx, by + 32);
-    hx.globalAlpha = 1; hx.textAlign = 'left';
-  }
+function drawOrb(now) {
+  const x = vw / 2, y = Math.max(30, parseFloat(getComputedStyle($('talk')).top) - 22);
+  const busy = rovi.speaking ? 1 : performance.now() - rovi.heardAt < 600 ? 0.6 : wantListen ? 0.25 : 0.08;
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, y, 10 + i * 6 + Math.sin(now / (180 + i * 60)) * 3 * busy, 0, Math.PI * 2); ctx.strokeStyle = `rgba(88,230,255,${0.25 + busy * 0.5 - i * 0.07})`; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(x, y, 6 + busy * 3, 0, Math.PI * 2); ctx.fillStyle = '#b9f6ff'; ctx.globalAlpha = 0.5 + busy * 0.5; ctx.fill(); ctx.globalAlpha = 1;
+}
+function drawHands(list) {
   for (const h of list) {
     if (h.visible === false || !h.cur) continue;
     if (h.pts) {
-      hx.strokeStyle = 'rgba(88,230,255,.35)'; hx.lineWidth = 1.2; hx.beginPath();
-      for (const [a, b] of BONES) { hx.moveTo(h.pts[a].x, h.pts[a].y); hx.lineTo(h.pts[b].x, h.pts[b].y); }
-      hx.stroke(); hx.fillStyle = 'rgba(185,246,255,.8)';
-      for (const i of TIPS) { hx.beginPath(); hx.arc(h.pts[i].x, h.pts[i].y, 3, 0, Math.PI * 2); hx.fill(); }
-    } else { // demo hand: a palm marker
-      hx.strokeStyle = 'rgba(88,230,255,.4)'; hx.lineWidth = 1.2; hx.beginPath(); hx.arc(h.palm.x, h.palm.y + 30, 26, 0, Math.PI * 2); hx.stroke();
+      ctx.strokeStyle = 'rgba(88,230,255,.3)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (const [a, b] of BONES) { ctx.moveTo(h.pts[a].x, h.pts[a].y); ctx.lineTo(h.pts[b].x, h.pts[b].y); } ctx.stroke();
     }
-    const k = clamp((h.ratio - 0.3) / 0.5, 0, 1), rr = 9 + k * 20;
-    hx.lineWidth = 2; hx.strokeStyle = h.pinch ? '#ffffff' : 'rgba(88,230,255,.9)';
-    hx.beginPath(); hx.arc(h.cur.x, h.cur.y, rr, 0, Math.PI * 2); hx.stroke();
-    if (h.pinch) { hx.fillStyle = 'rgba(255,255,255,.85)'; hx.beginPath(); hx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); hx.fill(); }
-    if (h.grab && !O.gone) { hx.strokeStyle = 'rgba(255,255,255,.5)'; hx.setLineDash([4, 6]); hx.beginPath(); hx.moveTo(h.cur.x, h.cur.y); hx.lineTo(O.x, O.y); hx.stroke(); hx.setLineDash([]); }
+    if (h.point && !h.pinch) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 7, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 14, 0, Math.PI * 2); ctx.strokeStyle = ink; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
+    else if (!h.isMouse) {
+      const k = clamp((h.ratio - 0.3) / 0.5, 0, 1); ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 9 + k * 18, 0, Math.PI * 2);
+      ctx.strokeStyle = h.pinch ? '#fff' : 'rgba(88,230,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
+      if (h.pinch) { ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
+    }
   }
-  $('status').innerHTML = `Rohit Verse <span>· ${demoHands ? 'demo' : list.length + (list.length === 1 ? ' hand' : ' hands')} · ${Math.round(fps)} fps</span>`;
+}
+function render(list, dt, now) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
+  view.z += (view.zt - view.z) * (1 - Math.exp(-6 * dt));
+  ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(view.z, view.z); ctx.translate(-vw / 2, -vh / 2);
+  // floor
+  ctx.beginPath(); ctx.moveTo(-vw, FLOOR()); ctx.lineTo(vw * 2, FLOOR()); glow('rgba(88,230,255,.55)', 1.5);
+  for (const o of objs) drawObj(o, now);
+  for (const h of list) if (h.stroke && h.stroke.pts.length > 1) { pathPts(h.stroke.pts); glow(h.stroke.color, 4); }
+  particles = particles.filter((p) => (p.t += dt) < p.life);
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+  ctx.globalAlpha = 1; ctx.restore();
+  drawHands(list); drawOrb(now);
 }
 
 // ================= main loop =================
 let running = false;
-function start() {
+function loop() {
   if (running) return; running = true;
-  let last = performance.now(), fps = 60, frame = 0;
-  const hint = $('hint');
+  let last = performance.now(), fps = 60, n = 0;
   const tick = (now) => {
     requestAnimationFrame(tick);
-    const raw = (now - last) / 1000; last = now;
-    const dt = clamp(raw, 1 / 240, 0.05);
-    let list;
-    if (demoHands) { demoT += dt; for (const h of demoHands) h.update(demoT, dt); list = demoHands.filter((h) => h.visible); }
-    else { prune(now); list = hands; }
-    interact(list, dt, now);
-    render(dt, now);
-    drawHUD(list, now, fps);
+    const raw = (now - last) / 1000; last = now; const dt = clamp(raw, 1 / 240, 0.05);
+    if (demo) {
+      demo.T += dt; const lp = Math.floor(demo.T / demo.S.len), t = demo.T % demo.S.len;
+      if (lp !== demo.loop) { demo.loop = lp; demo.fired = 0; clearAll(); }
+      while (demo.fired < demo.S.C.length && demo.S.C[demo.fired][0] <= t) heard(demo.S.C[demo.fired++][1], true);
+      demo.hand.update(demo.T);
+    } else {
+      for (const h of hands) if (now - h.seen >= 300) { if (h.stroke) finishStroke(h); if (h.grab) releaseGrab(h, true); }
+      hands = hands.filter((h) => now - h.seen < 300);
+    }
+    const list = allHands();
+    interact(list);
+    Engine.update(engine, dt * 1000);
+    for (const o of [...objs]) { const c = center(o); if (c.y > vh + 1500 || c.y < -3000 || c.x < -2000 || c.x > vw + 2000) removeObj(o, false); }
+    render(list, dt, now);
     fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
-    if (frame++ % 10 === 0 && !demoHands) {
-      const msg = !landmarker ? '' : !list.length ? 'Show your hand to the camera' : list.some((h) => h.grab) ? '' : O.gone ? '' : 'Pinch on the hologram to grab it';
+    if (n++ % 10 === 0) {
+      const live = list.filter((h) => h.visible !== false && !h.isMouse).length;
+      $('status').innerHTML = `<span class="full">Rohit Verse · </span>Rovi <span>· <i class="full" style="font-style:normal">${demo ? 'demo' : live + (live === 1 ? ' hand' : ' hands')} · </i>${Math.round(fps)} fps</span>`;
+      if (performance.now() - fadeT > 6000) { youLine.style.opacity = 0; rvLine.style.opacity = 0; }
+      const hint = $('hint'), anyHand = list.some((h) => h.visible !== false && !h.isMouse);
+      const msg = demo || !landmarker ? '' : !anyHand ? 'Show your hand to the camera' : objs.length ? '' : 'Point your finger to draw · pinch to grab · say “Rovi, make a ball”';
       hint.textContent = msg; hint.style.opacity = msg ? 1 : 0;
     }
   };
   requestAnimationFrame(tick);
 }
-window.__holo = { O, get hands() { return demoHands || hands; } };
+window.__rovi = { get objs() { return objs; }, command: (t) => heard(t, true), engine };
 
 async function openCamera() {
   if (stream) stream.getTracks().forEach((t) => t.stop());
   const small = matchMedia('(pointer:coarse)').matches;
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: small ? 960 : 1280 }, height: { ideal: small ? 540 : 720 }, frameRate: { ideal: 60 } } });
-  video.srcObject = stream; mirror = facing === 'user'; video.classList.toggle('mirror', mirror);
-  await video.play();
+  video.srcObject = stream; mirror = facing === 'user'; video.classList.toggle('mirror', mirror); await video.play();
 }
 async function loadModel() {
-  const { FilesetResolver, HandLandmarker } = await import('vision');
+  const { FilesetResolver, HandLandmarker } = await import(VISION);
   const files = await FilesetResolver.forVisionTasks(WASM);
   const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.55 });
   try { return await HandLandmarker.createFromOptions(files, opts('GPU')); } catch { return await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
-function opened() {
-  $('start').classList.add('hide'); $('top').hidden = false; $('rail').hidden = false; $('sig').hidden = false; $('demo').hidden = true;
-  const wel = $('welcome'); requestAnimationFrame(() => wel.classList.add('show')); setTimeout(() => wel.classList.remove('show'), 2600);
-  go.disabled = false; go.textContent = 'Close'; go.onclick = () => $('start').classList.add('hide');
-  respawn(); start();
-}
 const go = $('go'), err = $('err');
+function opened(greet) {
+  $('start').classList.add('hide');
+  for (const id of ['status', 'tools', 'cmd', 'bin', 'sig']) $(id).hidden = false;
+  $('demo').hidden = true; $('nocam').hidden = true; go.disabled = false; go.textContent = 'Close'; go.onclick = () => $('start').classList.add('hide');
+  const wel = $('welcome'); requestAnimationFrame(() => wel.classList.add('show')); setTimeout(() => wel.classList.remove('show'), 2600);
+  setTimeout(() => say(greet), 900);
+  loop();
+}
 go.onclick = async () => {
   err.textContent = '';
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { err.textContent = 'The camera only works when this page is opened over https.'; return; }
   go.disabled = true; go.textContent = 'Starting camera…';
   try {
-    await openCamera();
-    go.textContent = 'Loading hand model…';
-    landmarker = await loadModel();
-    detectLoop(); opened();
+    await openCamera(); go.textContent = 'Loading hand model…';
+    landmarker = await loadModel(); detectLoop();
+    startListening();
+    opened("Welcome to Rohit Verse. I'm Rovi. Point to draw, pinch to grab, or just tell me what to make.");
   } catch (e) {
     console.error(e); go.disabled = false; go.textContent = 'Try again';
-    err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.'
-      : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
+    err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.' : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
   }
 };
-$('demo').onclick = () => { demoHands = [new VHand(DEMO_A), new VHand(DEMO_B)]; video.hidden = true; $('flip').hidden = true; opened(); };
+$('demo').onclick = () => { demo = { T: 0, loop: -1, fired: 0, S: demoScript() }; demo.hand = new DemoHand(demo.S); video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can build."); };
+$('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Draw with your mouse or finger, or tell me what to make."); };
 $('help').onclick = () => $('start').classList.toggle('hide');
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera(); hands = []; } catch { facing = 'user'; } };
 if (new URLSearchParams(location.search).has('demo')) $('demo').click();
