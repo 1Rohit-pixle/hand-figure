@@ -133,6 +133,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
         <li>Hold your <b>finger on a shape</b> at the top for a moment to pick it. <b>More</b> shows rockets, houses, trees, pets and more.</li>
         <li><b>Pinch</b> anywhere to place it. Keep pinching to make more.</li>
         <li>Pinch something that's already there to <b>move or throw</b> it. Pinch with your other hand and pull apart to resize.</li>
+        <li>Pick <b>Beam</b> and show both hands: energy strings spark between your fingers. Pinch and pull to stretch a beam, or pinch with both hands to stretch one between them.</li>
         <li>Pick <b>Eraser</b> and pinch a shape to delete it, or drop anything on the Eraser button.</li>
       </ul></div>
       <div class="box"><h3>Talk to Rovi</h3><ul>
@@ -235,11 +236,13 @@ const SHAPES = {
 };
 // words Rovi understands for shapes
 const SHAPE_WORDS = {
-  circle: ['circle', 'ball', 'sphere', 'bubble', 'round', 'dot', 'orb'],
+  circle: ['circle', 'ball', 'sphere', 'bubble', 'round', 'dot'],
+  beam: ['beam', 'laser', 'ray', 'energy'],
+  orb: ['orb', 'particle', 'particles', 'swarm'],
   square: ['square', 'box', 'cube', 'block', 'crate', 'brick'],
   triangle: ['triangle', 'pyramid'],
   star: ['star'], heart: ['heart', 'dil'], hexagon: ['hexagon'], pentagon: ['pentagon'], diamond: ['diamond'],
-  line: ['line', 'plank', 'stick', 'beam', 'bar', 'platform'],
+  line: ['line', 'plank', 'stick', 'bar', 'platform'],
   rope: ['rope', 'chain', 'string', 'swing'],
   car: ['car', 'vehicle', 'gaadi'],
 };
@@ -254,7 +257,7 @@ const EMOJI = {
   robot: '🤖', alien: '👽', ghost: '👻', skull: '💀', smiley: '😀', smile: '😀', laugh: '😂', emoji: '😎', clown: '🤡', poop: '💩', thumbsup: '👍', eye: '👁️', brain: '🧠', baby: '👶', king: '🤴', queen: '👸', santa: '🎅', superhero: '🦸', wizard: '🧙',
 };
 const THINGS = ['rocket', 'house', 'tree', 'football', 'apple', 'pizza', 'dog', 'cat', 'balloon', 'guitar'];
-const SHAPE_TOOLS = ['circle', 'square', 'triangle', 'star', 'heart', 'hexagon', 'diamond', 'line', 'rope', 'car'];
+const SHAPE_TOOLS = ['circle', 'square', 'triangle', 'star', 'heart', 'hexagon', 'diamond', 'line', 'beam', 'rope', 'car'];
 const PHYS = { restitution: 0.35, friction: 0.3, frictionAir: 0.01, density: 0.0015 };
 
 function addObj(o) {
@@ -277,7 +280,7 @@ function removeObj(o, fx = true) {
   objs = objs.filter((x) => x !== o);
   if (selected === o) selected = objs[objs.length - 1] || null;
 }
-function clearAll() { for (const o of [...objs]) removeObj(o, false); engine.timing.timeScale = 1; view.zt = 1; }
+function clearAll() { for (const o of [...objs]) removeObj(o, false); drafts = []; engine.timing.timeScale = 1; view.zt = 1; }
 
 function spawnShape(type, x, y, color = nextColor(), k = 1) {
   const r = BASE() * k;
@@ -339,13 +342,72 @@ function spawnCar(x, y, color = nextColor()) {
   Composite.add(world, [chassis, ...wheels, ...axles]);
   return addObj({ kind: 'car', name: 'car', chassis, wheels, axles, color, drive: 0, W, H });
 }
-const isSpawnTool = (t) => !!SHAPES[t] || t === 'rope' || t === 'car' || t.startsWith('e:');
+// ----- energy beams & particle orbs -----
+let drafts = []; // beams being stretched right now: { from, fromHand, toHand }
+const BEAM_GROUP = Body.nextGroup(true); // beams pass through each other, so you can cross them
+function spawnBeam(a, b, color = '#bdf3ff') {
+  let len = d2(a, b);
+  if (len < 40) { len = BASE() * 4.4; a = { x: a.x - len / 2, y: a.y }; b = { x: a.x + len, y: a.y }; }
+  len = Math.min(len, vw - 60);
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), c = placeable({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const body = Bodies.rectangle(c.x, c.y, len, 10, { ...PHYS, angle: ang, density: 0.002, collisionFilter: { group: BEAM_GROUP } });
+  Composite.add(world, body);
+  return addObj({ kind: 'shape', type: 'beam', name: 'beam', body, len, color });
+}
+function beamEnds(o) { const b = o.body, h = (o.len * o.k) / 2, ux = Math.cos(b.angle), uy = Math.sin(b.angle); return [{ x: b.position.x - ux * h, y: b.position.y - uy * h }, { x: b.position.x + ux * h, y: b.position.y + uy * h }]; }
+function spawnOrb(x, y, color = nextColor(), k = 1) {
+  const r = BASE() * 1.1 * k, body = Bodies.circle(x, y, r, { ...PHYS, restitution: 0.5 });
+  Composite.add(world, body);
+  return addObj({ kind: 'shape', type: 'orb', name: 'orb', body, color, seed: Math.random() * 10 });
+}
+const CLOUD = []; // a 5×5×5 lattice of glowing dots
+for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) CLOUD.push({ x: i / 2 - 1, y: j / 2 - 1, z: k / 2 - 1, c: ['#ff4d5e', '#4dff88', '#ffffff', '#ff4d5e', '#4dff88'][(i * 7 + j * 3 + k * 5) % 5] });
+function drawCloud(cx, cy, s, rot, now, alpha = 1) {
+  const a1 = rot + now / 1400, a2 = now / 2300 + rot * 0.5, ca = Math.cos(a1), sa = Math.sin(a1), cb = Math.cos(a2), sb = Math.sin(a2);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const q of CLOUD) {
+    const x1 = q.x * ca + q.z * sa, z1 = -q.x * sa + q.z * ca, y1 = q.y * cb - z1 * sb, z2 = q.y * sb + z1 * cb, p = 1 / (1 + z2 * 0.28);
+    const jx = Math.sin(now / 300 + q.x * 9 + q.z * 5) * 0.05, jy = Math.cos(now / 340 + q.y * 7) * 0.05;
+    const sz = 2.6 * p; ctx.globalAlpha = alpha * (0.35 + 0.65 * (1 - (z2 + 1.5) / 3));
+    ctx.fillStyle = q.c; ctx.fillRect(cx + (x1 + jx) * s * p - sz / 2, cy + (y1 + jy) * s * p - sz / 2, sz, sz);
+  }
+  ctx.restore();
+}
+const SPARK = ['#ffffff', '#fff1c4', '#ffd27a', '#ffb547'];
+function spark(x, y, n = 1, v0 = 1) {
+  for (let i = 0; i < n && particles.length < 700; i++) {
+    const a = Math.random() * Math.PI * 2, v = (50 + Math.random() * 230) * v0;
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.25 + Math.random() * 0.55, t: 0, color: SPARK[(Math.random() * 4) | 0], g: 560, streak: true });
+  }
+}
+const draftEnds = (d) => [d.fromHand ? d.fromHand.curW : d.from, d.toHand.curW];
+// a glowing energy string: bright core, soft glow, ruler ticks that drift along it, end nodes, sparks
+function drawString(a, b, tint, now, w = 1, sparks = 0.25) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy); if (L < 2) return;
+  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  const seg = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  ctx.strokeStyle = tint; ctx.globalAlpha = 0.16; ctx.lineWidth = 16 * w; seg();
+  ctx.globalAlpha = 0.4; ctx.lineWidth = 5 * w; seg();
+  ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.lineWidth = 1.7 * w; seg();
+  const step = 16 * w, off = (now / 45) % step; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.75; ctx.beginPath();
+  for (let s = off; s < L; s += step) { const px = a.x + ux * s, py = a.y + uy * s, h = (Math.round((s - off) / step) % 4 === 0 ? 6.5 : 3.5) * w; ctx.moveTo(px - nx * h, py - ny * h); ctx.lineTo(px + nx * h, py + ny * h); }
+  ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 1.6;
+  for (const p of [a, b]) { ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 * w, 0, Math.PI * 2); ctx.stroke(); }
+  const mid = 0.25 + 0.5 * ((Math.sin(now / 700 + L) + 1) / 2); ctx.beginPath(); ctx.arc(a.x + dx * mid, a.y + dy * mid, 3 * w, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  if (Math.random() < sparks * Math.min(2, L / 250)) { const s = Math.random(); spark(a.x + dx * s, a.y + dy * s, 1 + ((Math.random() * 2) | 0)); }
+}
+const isSpawnTool = (t) => !!SHAPES[t] || ['rope', 'car', 'beam', 'orb'].includes(t) || t.startsWith('e:');
 function placeable(p) { const m = BASE() * 1.4; return { x: clamp(p.x, m, vw - m), y: clamp(p.y, TOP() + m, FLOOR() - m) }; }
 function spawnTool(t, p, color, k = 1) {
   const q = placeable(p);
   if (SHAPES[t]) return spawnShape(t, q.x, q.y, color, k);
   if (t === 'rope') return spawnRopeAt(q, color);
   if (t === 'car') return spawnCar(q.x, q.y, color);
+  if (t === 'beam') return spawnBeam(q, q, color);
+  if (t === 'orb') return spawnOrb(q.x, q.y, color, k);
   if (t.startsWith('e:')) return spawnEmoji(t.slice(2), q.x, q.y, color, k);
   return null;
 }
@@ -403,12 +465,14 @@ const ICONS = {
   back: '<path d="M15 5 8 12l7 7"/>',
   gravity: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
   eraser: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  beam: '<path d="M4 18 20 6"/><path d="m7.2 14.2 1.3 1.7M10.4 11.8l1.3 1.7M13.6 9.4l1.3 1.7M16.8 7l1.3 1.7" stroke-width="1.2"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="6" r="1.6"/>',
+  orb: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="1.2 2.6"/><path d="M8 9h.01M12 9h.01M16 9h.01M8 12h.01M12 12h.01M16 12h.01M8 15h.01M12 15h.01M16 15h.01" stroke-width="2.6"/>',
 };
-const LABELS = { move: 'Move', rope: 'Rope', car: 'Car', more: 'More', back: 'Shapes', gravity: 'Gravity', eraser: 'Eraser' };
+const LABELS = { move: 'Move', rope: 'Rope', car: 'Car', beam: 'Beam', orb: 'Orb', more: 'More', back: 'Shapes', gravity: 'Gravity', eraser: 'Eraser' };
 const toolLabel = (t) => (t.startsWith('e:') ? t.slice(2) : SHAPES[t] ? SHAPES[t].label : LABELS[t] || t);
 let tool = 'circle', page = 0;
 function buildBar() {
-  const items = ['move', ...(page ? THINGS.map((w) => 'e:' + w) : SHAPE_TOOLS), page ? 'back' : 'more', 'gravity', 'eraser'];
+  const items = ['move', ...(page ? ['orb', ...THINGS.map((w) => 'e:' + w)] : SHAPE_TOOLS), page ? 'back' : 'more', 'gravity', 'eraser'];
   bar.textContent = '';
   for (const t of items) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'tb'; b.dataset.t = t;
@@ -427,7 +491,7 @@ function pressTool(t) {
 }
 function setTool(t) {
   tool = t; syncBar();
-  flashHint(t === 'eraser' ? 'Eraser · pinch a shape to delete it' : t === 'move' ? 'Move · pinch anything to grab and throw it' : `${toolLabel(t)} · pinch to place it`);
+  flashHint(t === 'eraser' ? 'Eraser · pinch a shape to delete it' : t === 'move' ? 'Move · pinch anything to grab and throw it' : t === 'beam' ? 'Beam · show both hands · pinch and pull to stretch a beam' : `${toolLabel(t)} · pinch to place it`);
 }
 function setGravity(g) { engine.gravity.y = g; syncBar(); }
 function syncBar() {
@@ -752,25 +816,34 @@ const btnAt = (t) => () => { const b = [...bar.children].find((x) => x.dataset.t
 const objAt = (name) => () => { const o = [...objs].reverse().find((x) => x.name === name); return o ? { ...center(o) } : { x: vw * 0.5, y: vh * 0.5 }; };
 function demoScript() {
   const P = (fx, fy) => () => ({ x: vw * fx, y: TOP() + (FLOOR() - TOP()) * fy });
-  const K = [{ t: 0, p: () => ({ x: vw * 0.5, y: vh + 80 }), pose: 'hidden' }, { t: 0.7, p: P(0.5, 0.6), pose: 'idle' }];
+  const OFF = (fx) => () => ({ x: vw * fx, y: vh + 80 });
+  const K = [{ t: 0, p: OFF(0.5), pose: 'hidden' }, { t: 0.7, p: P(0.5, 0.6), pose: 'idle' }];
   const pickTool = (t, at) => K.push({ t: at, p: btnAt(t), pose: 'idle' }, { t: at + 0.8, p: btnAt(t), pose: 'idle' });
   const place = (at, p, q) => { K.push({ t: at, p, pose: 'idle' }, { t: at + 0.1, p, pose: 'pinch' }); if (q) K.push({ t: at + 0.9, p: q, pose: 'pinch', lin: true }, { t: at + 1.0, p: q, pose: 'idle' }); else K.push({ t: at + 0.35, p, pose: 'idle' }); };
-  pickTool('circle', 1.4);
-  place(2.8, P(0.2, 0.55)); place(3.6, P(0.32, 0.3));
-  pickTool('star', 4.5);
-  place(5.9, P(0.46, 0.6)); place(6.7, P(0.6, 0.35));
-  pickTool('heart', 7.6);
-  place(9.0, P(0.72, 0.7), P(0.82, 0.3));
-  K.push({ t: 10.6, p: P(0.42, 0.85), pose: 'idle' }, { t: 17.2, p: P(0.42, 0.85), pose: 'idle' });
-  pickTool('eraser', 18.0);
-  K.push({ t: 19.5, p: objAt('rocket'), pose: 'idle', track: true }, { t: 19.6, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 19.85, p: objAt('rocket'), pose: 'idle', track: true });
-  K.push({ t: 20.5, p: objAt('text'), pose: 'idle', track: true }, { t: 20.6, p: objAt('text'), pose: 'pinch', track: true }, { t: 20.85, p: objAt('text'), pose: 'idle', track: true });
-  K.push({ t: 21.4, p: () => ({ x: vw * 0.4, y: vh + 80 }), pose: 'hidden' }, { t: 25, p: () => ({ x: vw * 0.4, y: vh + 80 }), pose: 'hidden' });
-  const C = [[10.9, 'Rovi, make a rocket'], [12.1, 'Make three apples'], [13.4, 'Write Rohit Verse'], [14.6, 'Make a car'], [15.6, 'Drive'], [16.6, 'Slow motion'], [17.6, 'Normal speed'], [21.6, 'Stop the car'], [22.4, 'Explode'], [24.2, 'Clear']];
-  return { K, C, len: 25 };
+  // energy strings between both hands, then two beams stretched between them (left hand = K, right hand = K2)
+  pickTool('beam', 1.3);
+  K.push({ t: 2.6, p: P(0.56, 0.3), pose: 'idle' }, { t: 3.5, p: P(0.56, 0.22), pose: 'idle' }, { t: 3.6, p: P(0.56, 0.22), pose: 'pinch' }, { t: 4.3, p: P(0.54, 0.16), pose: 'pinch', lin: true }, { t: 4.4, p: P(0.54, 0.16), pose: 'idle' });
+  K.push({ t: 4.9, p: P(0.56, 0.58), pose: 'idle' }, { t: 5.0, p: P(0.56, 0.58), pose: 'pinch' }, { t: 5.8, p: P(0.54, 0.64), pose: 'pinch', lin: true }, { t: 5.9, p: P(0.54, 0.64), pose: 'idle' }, { t: 6.3, p: P(0.3, 0.5), pose: 'idle' });
+  const K2 = [{ t: 0, p: OFF(0.95), pose: 'hidden' }, { t: 2.0, p: OFF(0.95), pose: 'idle' }, { t: 2.6, p: P(0.9, 0.34), pose: 'idle' }, { t: 3.5, p: P(0.9, 0.5), pose: 'idle' }, { t: 3.7, p: P(0.9, 0.5), pose: 'pinch' }, { t: 4.3, p: P(0.94, 0.58), pose: 'pinch', lin: true }, { t: 4.4, p: P(0.94, 0.58), pose: 'idle' },
+    { t: 4.9, p: P(0.9, 0.2), pose: 'idle' }, { t: 5.1, p: P(0.9, 0.2), pose: 'pinch' }, { t: 5.8, p: P(0.94, 0.14), pose: 'pinch', lin: true }, { t: 5.9, p: P(0.94, 0.14), pose: 'idle' }, { t: 6.2, p: P(0.93, 0.3), pose: 'idle' }, { t: 6.8, p: OFF(0.95), pose: 'hidden' }, { t: 30, p: OFF(0.95), pose: 'hidden' }];
+  pickTool('circle', 6.6);
+  place(8.0, P(0.12, 0.6)); place(8.8, P(0.24, 0.3));
+  pickTool('star', 9.7);
+  place(11.1, P(0.36, 0.62)); place(11.9, P(0.44, 0.3));
+  pickTool('heart', 12.8);
+  place(14.2, P(0.5, 0.84), P(0.66, 0.84));
+  K.push({ t: 15.8, p: P(0.3, 0.86), pose: 'idle' }, { t: 22.4, p: P(0.3, 0.86), pose: 'idle' });
+  pickTool('eraser', 23.0);
+  K.push({ t: 24.5, p: objAt('rocket'), pose: 'idle', track: true }, { t: 24.6, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 24.85, p: objAt('rocket'), pose: 'idle', track: true });
+  K.push({ t: 25.5, p: objAt('text'), pose: 'idle', track: true }, { t: 25.6, p: objAt('text'), pose: 'pinch', track: true }, { t: 25.85, p: objAt('text'), pose: 'idle', track: true });
+  K.push({ t: 26.4, p: OFF(0.4), pose: 'hidden' }, { t: 30, p: OFF(0.4), pose: 'hidden' });
+  const C = [[16.0, 'Rovi, make a rocket'], [16.9, 'Make an orb'], [17.8, 'Make three apples'], [18.7, 'Write Rohit Verse'], [19.7, 'Make a car'], [20.6, 'Drive'], [21.4, 'Slow motion'], [22.3, 'Normal speed'], [26.6, 'Stop the car'], [27.4, 'Explode'], [29.2, 'Clear']];
+  return { K, K2, C, len: 30 };
 }
+// an open hand, palm to camera (right hand; mirrored for the left). units: palm lengths from the wrist
+const HAND_T = [[0, 0], [-0.25, -0.15], [-0.45, -0.3], [-0.6, -0.45], [-0.72, -0.6], [-0.22, -0.75], [-0.26, -1.05], [-0.28, -1.25], [-0.3, -1.42], [0, -0.8], [0, -1.12], [0, -1.33], [0, -1.52], [0.2, -0.75], [0.23, -1.03], [0.25, -1.22], [0.27, -1.38], [0.38, -0.65], [0.45, -0.86], [0.5, -1.0], [0.54, -1.13]];
 class DemoHand {
-  constructor(script) { this.S = script; this.pinch = false; this.grab = null; this.seg = ''; this.ratio = 0.8; }
+  constructor(K, len, side) { this.S = { K, len }; this.side = side; this.pinch = false; this.grab = null; this.seg = ''; this.ratio = 0.8; }
   update(T) {
     const { K, len } = this.S, loop = Math.floor(T / len), t = T % len;
     let i = 0; while (i < K.length - 2 && K[i + 1].t <= t) i++;
@@ -778,15 +851,22 @@ class DemoHand {
     if (this.seg !== `${loop}:${i}`) { this.seg = `${loop}:${i}`; this.A = this.cur && a.pose !== 'hidden' ? { ...this.cur } : a.p(); this.B = b.p(); }
     if (b.track) this.B = b.p();
     const p = { x: this.A.x + (this.B.x - this.A.x) * u, y: this.A.y + (this.B.y - this.A.y) * u };
-    this.cur = this.tip = p; this.palm = { x: p.x, y: p.y + 50 };
+    this.cur = this.tip = p;
     const pose = a.pose; this.visible = pose !== 'hidden';
     const pin = pose === 'pinch'; if (pin && !this.pinch) this.justPinched = true; this.pinch = pin;
     this.ratio = pin ? 0.15 : 0.8;
+    // a drawn hand around the pinch point, so the demo shows strings between fingertips
+    const tm = HAND_T.map(([x, y]) => ({ x, y }));
+    if (pin) { tm[4] = { x: tm[8].x + 0.05, y: tm[8].y + 0.06 }; tm[3] = { x: (tm[2].x + tm[4].x) / 2, y: (tm[2].y + tm[4].y) / 2 }; }
+    const s = clamp(Math.min(vw, vh) * 0.12, 60, 105), m = { x: (tm[4].x + tm[8].x) / 2, y: (tm[4].y + tm[8].y) / 2 };
+    this.pts = tm.map((q) => ({ x: p.x + (q.x - m.x) * s * this.side, y: p.y + (q.y - m.y) * s }));
+    let cx = 0, cy = 0; for (const k of PALM) { cx += this.pts[k].x / 5; cy += this.pts[k].y / 5; }
+    this.palm = { x: cx, y: cy }; this.size = s * 0.8;
   }
 }
 
 // ================= interaction =================
-const allHands = () => (demo ? [demo.hand] : hands).concat(mouse.visible ? [mouse] : []);
+const allHands = () => (demo ? demo.hands : hands).concat(mouse.visible ? [mouse] : []);
 function startGrab(h, hit) {
   const p = h.curW; h.grab = { o: hit.o }; select(hit.o);
   if (hit.o.kind === 'rope' && hit.node === 0) { h.grab.pin = hit.o.pin; return; } // move where the rope hangs from
@@ -810,7 +890,10 @@ function interact(list, dt) {
     if (!h.isMouse) dwell(h, onBar && !h.grab && !h.pinch ? barButtonAt(h.tip) || barButtonAt(h.cur) : null, dt);
     if (h.justPinched && !onBar) {
       const holder = list.find((o) => o !== h && o.grab && o.visible !== false);
-      if (holder && holder.grab.o.kind === 'shape') { h.scaleWith = holder; h.sd0 = Math.max(30, d2(h.cur, holder.cur)); h.sk = 1; }
+      const open = tool === 'beam' && drafts.find((d) => !d.fromHand && d.toHand !== h);
+      if (open) { open.fromHand = open.toHand; open.toHand = h; } // second hand joins: the beam now stretches between both hands
+      else if (tool === 'beam' && !pick(h.curW)) drafts.push({ from: { ...h.curW }, fromHand: null, toHand: h });
+      else if (holder && holder.grab.o.kind === 'shape') { h.scaleWith = holder; h.sd0 = Math.max(30, d2(h.cur, holder.cur)); h.sk = 1; }
       else {
         const hit = pick(h.curW);
         if (tool === 'eraser') { if (hit) { removeObj(hit.o); note('Deleted.'); } }
@@ -831,6 +914,13 @@ function interact(list, dt) {
     }
     h.hover = !h.grab && !onBar ? pick(h.curW) : null;
     h.justPinched = false;
+  }
+  // a stretched beam becomes real when any hand holding it lets go
+  for (const d of [...drafts]) {
+    const hs = [d.fromHand, d.toHand].filter(Boolean);
+    if (hs.every((x) => x.pinch && x.visible !== false && list.includes(x))) continue;
+    const [a, b] = draftEnds(d); drafts = drafts.filter((x) => x !== d);
+    spawnBeam(a, b); spark(b.x, b.y, 14, 1.3);
   }
   if (mouse.release) { mouse.release = false; mouse.visible = false; }
   const tb = trashBtn(); if (tb) tb.classList.toggle('hot', hot);
@@ -870,6 +960,12 @@ function drawObj(o, now) {
       ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
       ctx.font = `${Math.round(r * 1.45)}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
       ctx.fillText(o.ch, 0, r * 0.08); ctx.restore();
+    } else if (o.type === 'beam') {
+      const [a, c] = beamEnds(o); drawString(a, c, o.color, now, Math.min(1.6, o.k), 0.18);
+    } else if (o.type === 'orb') {
+      const r = b.circleRadius;
+      ctx.beginPath(); ctx.arc(b.position.x, b.position.y, r, 0, Math.PI * 2); fillSoft(o.color, 0.06); ctx.globalAlpha = 0.35; glow(o.color, 1); ctx.globalAlpha = 1;
+      drawCloud(b.position.x, b.position.y, r * 0.6, b.angle + o.seed, now);
     } else if (o.type === 'text') {
       drawVerts(b.vertices); fillSoft(o.color, 0.1); glow(o.color, 1.5);
       ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
@@ -898,16 +994,27 @@ function ghost(t, p) { // preview of what a pinch will make, right under your fi
   else if (SHAPES[t]) { drawVerts(SHAPES[t].pts(r).map((v) => ({ x: q.x + v.x, y: q.y + v.y }))); ctx.stroke(); }
   else if (t === 'rope') { ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y + 130); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
   else if (t === 'car') { const { W, H, R } = carSize(); ctx.beginPath(); ctx.rect(q.x - W / 2, q.y - H / 2, W, H); ctx.moveTo(q.x - W * 0.32 + R, q.y + H * 0.6); ctx.arc(q.x - W * 0.32, q.y + H * 0.6, R, 0, Math.PI * 2); ctx.moveTo(q.x + W * 0.32 + R, q.y + H * 0.6); ctx.arc(q.x + W * 0.32, q.y + H * 0.6, R, 0, Math.PI * 2); ctx.stroke(); }
+  else if (t === 'beam') { const L = r * 2.2; ctx.beginPath(); ctx.moveTo(q.x - L, q.y); ctx.lineTo(q.x + L, q.y); ctx.stroke(); ctx.setLineDash([]); for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(q.x + s * L, q.y, 4, 0, Math.PI * 2); ctx.stroke(); } }
+  else if (t === 'orb') { ctx.beginPath(); ctx.arc(q.x, q.y, r * 1.1, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); drawCloud(q.x, q.y, r * 0.66, 0, performance.now(), 0.5); return; }
   else if (t.startsWith('e:')) { ctx.setLineDash([]); ctx.font = `${Math.round(r * 1.4)}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(EMOJI[t.slice(2)], q.x, q.y); ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.stroke(); }
   ctx.restore();
 }
 function drawPointers(list) { // highlights + previews, in world space
-  const ptrs = list.filter((h) => h.visible !== false && !h.onBar && !h.grab && h.curW && !(h.isMouse && h.pinch));
+  const ptrs = list.filter((h) => h.visible !== false && !h.onBar && !h.grab && h.curW && !(h.isMouse && h.pinch) && !drafts.some((d) => d.fromHand === h || d.toHand === h));
   if (mouseHover.on && !mouse.visible && !demo) { const w = toWorld(mouseHover); ptrs.push({ curW: w, hover: pick(w) }); }
   for (const h of ptrs) {
     if (h.hover) { pathObj(h.hover.o); ctx.save(); glow(tool === 'eraser' ? '#ff5f7e' : '#ffffff', tool === 'eraser' ? 3 : 1.5); ctx.restore(); }
     else if (isSpawnTool(tool)) ghost(tool, h.curW);
   }
+}
+// Beam tool: energy strings between your fingertips (both hands = strings across, one hand = thumb to finger),
+// and a particle orb floating in each open palm
+function drawHandFX(list, now) {
+  if (tool !== 'beam') return;
+  const real = list.filter((h) => h.visible !== false && h.pts && !h.onBar), W = toWorld;
+  if (real.length >= 2) { const [A, B] = real; for (const i of [4, 8, 12, 16, 20]) drawString(W(A.pts[i]), W(B.pts[i]), '#bdf3ff', now, 0.8, 0.12); }
+  else if (real.length === 1 && !real[0].pinch) drawString(W(real[0].pts[4]), W(real[0].pts[8]), '#bdf3ff', now, 0.7, 0.08);
+  for (const h of real) if (!h.pinch && h.ratio > 0.55) { const c = W(h.palm); drawCloud(c.x, c.y, h.size * 0.3, 0, now, 0.85); }
 }
 function drawOrb(now) {
   const x = vw / 2, y = Math.max(30, parseFloat($('talk').style.top || 110) - 16);
@@ -938,9 +1045,19 @@ function render(list, dt, now) {
   ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(view.z, view.z); ctx.translate(-vw / 2, -vh / 2);
   ctx.beginPath(); ctx.moveTo(-vw, FLOOR()); ctx.lineTo(vw * 2, FLOOR()); glow('rgba(88,230,255,.55)', 1.5);
   for (const o of objs) drawObj(o, now);
+  drawHandFX(list, now);
+  for (const d of drafts) { const [a, b] = draftEnds(d); drawString(a, b, '#ffffff', now, 1.2, 0.7); }
   drawPointers(list);
   particles = particles.filter((p) => (p.t += dt) < p.life);
-  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (const p of particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.g) { p.vy += p.g * dt; p.vx *= 0.99; p.vy *= 0.99; } else { p.vx *= 0.96; p.vy *= 0.96; }
+    ctx.globalAlpha = 1 - p.t / p.life;
+    if (p.streak) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke(); }
+    else { ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+  }
+  ctx.restore();
   ctx.globalAlpha = 1; ctx.restore();
   drawHands(list); drawOrb(now);
 }
@@ -958,7 +1075,7 @@ function loop() {
       demo.T += dt; const lp = Math.floor(demo.T / demo.S.len), t = demo.T % demo.S.len;
       if (lp !== demo.loop) { demo.loop = lp; demo.fired = 0; demoReset(); }
       while (demo.fired < demo.S.C.length && demo.S.C[demo.fired][0] <= t) heard(demo.S.C[demo.fired++][1], true);
-      demo.hand.update(demo.T);
+      for (const h of demo.hands) h.update(demo.T);
     } else {
       for (const h of hands) if (now - h.seen >= 300) { if (h.grab) releaseGrab(h, true); dwell(h, null, 0); }
       hands = hands.filter((h) => now - h.seen < 300);
@@ -1027,7 +1144,7 @@ go.onclick = async () => {
     err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.' : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
   }
 };
-$('demo').onclick = () => { demo = { T: 0, loop: -1, fired: 0, S: demoScript() }; demo.hand = new DemoHand(demo.S); video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can make."); };
+$('demo').onclick = () => { const S = demoScript(); demo = { T: 0, loop: -1, fired: 0, S, hands: [new DemoHand(S.K, S.len, -1), new DemoHand(S.K2, S.len, 1)] }; video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can make."); };
 $('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Click a shape at the top, click to place it, or ask me for anything."); };
 $('help').onclick = () => $('start').classList.toggle('hide');
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera(); hands = []; } catch { facing = 'user'; } };
