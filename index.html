@@ -16,6 +16,7 @@ video{object-fit:cover;filter:brightness(.4) saturate(.45) contrast(1.15)}
 video.mirror{transform:scaleX(-1)}
 .fx{pointer-events:none}
 #tint{background:rgba(8,60,110,.32);mix-blend-mode:screen}
+#fxc{mix-blend-mode:screen}
 #scan{background:repeating-linear-gradient(0deg,rgba(88,230,255,.03) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -98,11 +99,13 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
 <video id="cam" class="mirror" autoplay playsinline muted></video>
 <div id="tint" class="fx"></div>
 <canvas id="cv"></canvas>
+<canvas id="fxc" class="fx"></canvas>
 <div id="scan" class="fx"></div>
 
 <div id="bar" class="hud" role="toolbar" aria-label="Things to make" hidden></div>
 <div id="status" class="hud lbl" hidden><span class="full">Rohit Verse · </span>Rovi <span>· standby</span></div>
 <div id="tools" class="hud" hidden>
+  <button id="clr" class="lbl" type="button">Clear</button>
   <button id="mic" class="lbl" type="button" aria-pressed="false">Mic off</button>
   <button id="flip" class="lbl" type="button" aria-label="Switch between front and back camera">Flip</button>
   <button id="help" class="lbl" type="button" aria-label="Show help">?</button>
@@ -121,7 +124,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
   <div class="card">
     <p class="kick">Welcome to Rohit Verse</p>
     <h1 id="t">Meet Rovi</h1>
-    <p class="lead">Make anything with your hands. Pick a shape at the top, pinch to drop it anywhere, and ask Rovi for anything else.</p>
+    <p class="lead">Show your hands and energy strings spark between your fingers. Ask Rovi to make anything, then pinch it to move it or throw it.</p>
     <div class="row">
       <button class="btn" id="go" type="button">Start Rovi</button>
       <button class="btn ghost" id="demo" type="button">Watch demo</button>
@@ -130,11 +133,10 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
     <p id="err" role="status"></p>
     <div class="cols">
       <div class="box"><h3>Your hands</h3><ul>
-        <li>Hold your <b>finger on a shape</b> at the top for a moment to pick it. <b>More</b> shows rockets, houses, trees, pets and more.</li>
-        <li><b>Pinch</b> anywhere to place it. Keep pinching to make more.</li>
-        <li>Pinch something that's already there to <b>move or throw</b> it. Pinch with your other hand and pull apart to resize.</li>
-        <li>Pick <b>Beam</b> and show both hands: energy strings spark between your fingertips and follow your hands. It's only an effect, so nothing gets left on screen.</li>
-        <li>Pick <b>Eraser</b> and pinch a shape to delete it, or drop anything on the Eraser button.</li>
+        <li><b>Show both hands</b>: glowing strings with sparks join your fingertips and follow them. One hand: a string between thumb and finger.</li>
+        <li>A cube of particles floats in each <b>open palm</b>.</li>
+        <li><b>Pinch</b> anything Rovi made to grab it. Move it, or let go mid-swing to throw it.</li>
+        <li>While holding, pinch with your other hand and pull apart to resize.</li>
       </ul></div>
       <div class="box"><h3>Talk to Rovi</h3><ul>
         <li><q>Rovi, make a rocket</q> · dog · house · tree · pizza · guitar · anything</li>
@@ -143,7 +145,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
         <li><q>Delete the dog</q> · <q>undo</q> · <q>clear</q> · <q>bigger</q> · <q>make it red</q></li>
       </ul></div>
     </div>
-    <p class="small">Voice works best in Chrome on a computer or Android phone. Chrome turns your voice commands into text using Google's speech service; your camera video stays on your device. You can always type instead. No camera? Click a shape, click to place it, drag to move.</p>
+    <p class="small">Voice works best in Chrome on a computer or Android phone. Chrome turns your voice commands into text using Google's speech service; your camera video stays on your device. You can always type instead. No camera? Type what to make, then drag things with the mouse.</p>
     <p class="byline">Designed by <b>Rohit</b></p>
     <p class="small">Built with MediaPipe hand tracking and Matter.js physics.</p>
   </div>
@@ -168,7 +170,7 @@ class OneEuro {
 const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
 // ================= canvas & view =================
-const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d'), bar = $('bar');
+const video = $('cam'), cv = $('cv'), ctx = cv.getContext('2d'), bar = $('bar'), fxc = $('fxc'), fctx = fxc.getContext('2d');
 let vw = innerWidth, vh = innerHeight, dpr = 1;
 let barRects = [], barBox = { left: 0, right: 0, top: 0, bottom: 0 }, barBottom = 0;
 const view = { z: 1, zt: 1 };
@@ -195,7 +197,7 @@ function placeWalls() {
   Body.setPosition(walls.right, { x: vw + 50, y: vh / 2 });
 }
 function layoutBar() {
-  if (bar.hidden) { barRects = []; barBottom = 0; return; }
+  if (bar.hidden) { barRects = []; barBottom = 0; $('talk').style.top = '34px'; return; }
   barRects = [...bar.children].map((b) => ({ b, r: b.getBoundingClientRect() }));
   barBox = bar.getBoundingClientRect(); barBottom = barBox.bottom;
   $('talk').style.top = Math.round(barBox.bottom + 34) + 'px';
@@ -203,7 +205,7 @@ function layoutBar() {
 function relayout() { layoutBar(); placeWalls(); }
 function resize() {
   vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = vw * dpr; cv.height = vh * dpr;
+  cv.width = fxc.width = vw * dpr; cv.height = fxc.height = vh * dpr;
   relayout();
 }
 addEventListener('resize', resize);
@@ -360,45 +362,61 @@ function spawnOrb(x, y, color = nextColor(), k = 1) {
   Composite.add(world, body);
   return addObj({ kind: 'shape', type: 'orb', name: 'orb', body, color, seed: Math.random() * 10 });
 }
-const CLOUD = []; // a 5×5×5 lattice of glowing dots
-for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) CLOUD.push({ x: i / 2 - 1, y: j / 2 - 1, z: k / 2 - 1, c: ['#ff4d5e', '#4dff88', '#ffffff', '#ff4d5e', '#4dff88'][(i * 7 + j * 3 + k * 5) % 5] });
-function drawCloud(cx, cy, s, rot, now, alpha = 1) {
+const CLOUD = []; // a 6×6×6 lattice of glowing dots
+for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) for (let k = 0; k < 6; k++) CLOUD.push({ x: i / 2.5 - 1, y: j / 2.5 - 1, z: k / 2.5 - 1, c: ['#ff4d5e', '#4dff88', '#ffffff', '#ff4d5e', '#4dff88', '#7ad7ff'][(i * 7 + j * 3 + k * 5) % 6] });
+function drawCloud(cx, cy, s, rot, now, alpha = 1, g = ctx) {
   const a1 = rot + now / 1400, a2 = now / 2300 + rot * 0.5, ca = Math.cos(a1), sa = Math.sin(a1), cb = Math.cos(a2), sb = Math.sin(a2);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const breathe = 1 + Math.sin(now / 420) * 0.06;
+  g.save(); g.globalCompositeOperation = 'lighter';
   for (const q of CLOUD) {
-    const x1 = q.x * ca + q.z * sa, z1 = -q.x * sa + q.z * ca, y1 = q.y * cb - z1 * sb, z2 = q.y * sb + z1 * cb, p = 1 / (1 + z2 * 0.28);
+    const x1 = q.x * ca + q.z * sa, z1 = -q.x * sa + q.z * ca, y1 = q.y * cb - z1 * sb, z2 = q.y * sb + z1 * cb, p = breathe / (1 + z2 * 0.28);
     const jx = Math.sin(now / 300 + q.x * 9 + q.z * 5) * 0.05, jy = Math.cos(now / 340 + q.y * 7) * 0.05;
-    const sz = 2.6 * p; ctx.globalAlpha = alpha * (0.35 + 0.65 * (1 - (z2 + 1.5) / 3));
-    ctx.fillStyle = q.c; ctx.fillRect(cx + (x1 + jx) * s * p - sz / 2, cy + (y1 + jy) * s * p - sz / 2, sz, sz);
+    const sz = 3 * p; g.globalAlpha = alpha * (0.3 + 0.7 * (1 - (z2 + 1.5) / 3));
+    g.fillStyle = q.c; g.fillRect(cx + (x1 + jx) * s * p - sz / 2, cy + (y1 + jy) * s * p - sz / 2, sz, sz);
   }
-  ctx.restore();
+  g.restore();
 }
 const SPARK = ['#ffffff', '#fff1c4', '#ffd27a', '#ffb547'];
 function spark(x, y, n = 1, v0 = 1) {
-  for (let i = 0; i < n && particles.length < 700; i++) {
+  for (let i = 0; i < n && particles.length < 900; i++) {
     const a = Math.random() * Math.PI * 2, v = (50 + Math.random() * 230) * v0;
     particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.25 + Math.random() * 0.55, t: 0, color: SPARK[(Math.random() * 4) | 0], g: 560, streak: true });
   }
 }
 const draftEnds = (d) => [d.fromHand ? d.fromHand.curW : d.from, d.toHand.curW];
-// a glowing energy string: bright core, soft glow, ruler ticks that drift along it, end nodes, sparks
-function drawString(a, b, tint, now, w = 1, sparks = 0.25) {
+// a glowing energy string: bright core with bloom, soft glow, ruler ticks that drift along it, end nodes, sparks
+function drawString(a, b, tint, now, w = 1, sparks = 0.25, g = ctx, map = null) {
   const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy); if (L < 2) return;
   const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  const seg = () => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
-  ctx.strokeStyle = tint; ctx.globalAlpha = 0.16; ctx.lineWidth = 16 * w; seg();
-  ctx.globalAlpha = 0.4; ctx.lineWidth = 5 * w; seg();
-  ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.lineWidth = 1.7 * w; seg();
-  const step = 16 * w, off = (now / 45) % step; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.75; ctx.beginPath();
-  for (let s = off; s < L; s += step) { const px = a.x + ux * s, py = a.y + uy * s, h = (Math.round((s - off) / step) % 4 === 0 ? 6.5 : 3.5) * w; ctx.moveTo(px - nx * h, py - ny * h); ctx.lineTo(px + nx * h, py + ny * h); }
-  ctx.stroke();
-  ctx.globalAlpha = 1; ctx.lineWidth = 1.6;
-  for (const p of [a, b]) { ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 * w, 0, Math.PI * 2); ctx.stroke(); }
-  const mid = 0.25 + 0.5 * ((Math.sin(now / 700 + L) + 1) / 2); ctx.beginPath(); ctx.arc(a.x + dx * mid, a.y + dy * mid, 3 * w, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
-  if (Math.random() < sparks * Math.min(2, L / 250)) { const s = Math.random(); spark(a.x + dx * s, a.y + dy * s, 1 + ((Math.random() * 2) | 0)); }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  const seg = () => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); };
+  const flick = 0.85 + Math.random() * 0.15;
+  const k = g === ctx ? 1 : 0.6; // the hand canvas keeps light trails, so draw it a little softer
+  g.strokeStyle = tint; g.globalAlpha = 0.08 * k * flick; g.lineWidth = 26 * w; seg();
+  g.globalAlpha = 0.16 * k * flick; g.lineWidth = 12 * w; seg();
+  g.globalAlpha = 0.4 * k * flick; g.lineWidth = 4.5 * w; seg();
+  g.strokeStyle = '#ffffff'; g.globalAlpha = flick; g.lineWidth = 1.7 * w; seg();
+  const step = 16 * w, off = (now / 40) % step; g.lineWidth = 1.1; g.globalAlpha = 0.8 * k; g.beginPath();
+  for (let s = off; s < L; s += step) { const px = a.x + ux * s, py = a.y + uy * s, h = (Math.round((s - off) / step) % 4 === 0 ? 7 : 3.5) * w; g.moveTo(px - nx * h, py - ny * h); g.lineTo(px + nx * h, py + ny * h); }
+  g.stroke();
+  g.globalAlpha = 1; g.lineWidth = 1.6;
+  for (const p of [a, b]) { g.beginPath(); g.arc(p.x, p.y, 4.5 * w, 0, Math.PI * 2); g.stroke(); }
+  const mid = 0.2 + 0.6 * ((Math.sin(now / 650 + L * 0.01) + 1) / 2); g.beginPath(); g.arc(a.x + dx * mid, a.y + dy * mid, 3.2 * w, 0, Math.PI * 2); g.stroke();
+  g.restore();
+  if (Math.random() < sparks * Math.min(2.5, L / 220)) { const t = Math.random(); let q = { x: a.x + dx * t, y: a.y + dy * t }; if (map) q = map(q); spark(q.x, q.y, 1 + ((Math.random() * 3) | 0)); }
 }
+// a quick crackle of lightning between two points
+function bolt(a, b, g) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(6, Math.round(L / 40));
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(a.x, a.y);
+  for (let i = 1; i < n; i++) { const t = i / n, o = (Math.random() - 0.5) * Math.min(40, L * 0.12); g.lineTo(a.x + dx * t + nx * o, a.y + dy * t + ny * o); }
+  g.lineTo(b.x, b.y);
+  g.strokeStyle = '#9fe9ff'; g.globalAlpha = 0.35; g.lineWidth = 6; g.stroke();
+  g.shadowColor = '#9fe9ff'; g.shadowBlur = 12; g.strokeStyle = '#ffffff'; g.globalAlpha = 1; g.lineWidth = 1.4; g.stroke();
+  g.restore();
+}
+const stretch = (a, b, f) => { const dx = (b.x - a.x) * f, dy = (b.y - a.y) * f; return [{ x: a.x - dx, y: a.y - dy }, { x: b.x + dx, y: b.y + dy }]; };
 const isSpawnTool = (t) => !!SHAPES[t] || ['rope', 'car', 'beam', 'orb'].includes(t) || t.startsWith('e:');
 function placeable(p) { const m = BASE() * 1.4; return { x: clamp(p.x, m, vw - m), y: clamp(p.y, TOP() + m, FLOOR() - m) }; }
 function spawnTool(t, p, color, k = 1) {
@@ -470,7 +488,7 @@ const ICONS = {
 };
 const LABELS = { move: 'Move', rope: 'Rope', car: 'Car', beam: 'Beam', orb: 'Orb', more: 'More', back: 'Shapes', gravity: 'Gravity', eraser: 'Eraser' };
 const toolLabel = (t) => (t.startsWith('e:') ? t.slice(2) : SHAPES[t] ? SHAPES[t].label : LABELS[t] || t);
-let tool = 'circle', page = 0;
+let tool = 'move', page = 0;
 function buildBar() {
   const items = ['move', ...(page ? ['orb', ...THINGS.map((w) => 'e:' + w)] : SHAPE_TOOLS), page ? 'back' : 'more', 'gravity', 'eraser'];
   bar.textContent = '';
@@ -664,7 +682,6 @@ function command(t, direct) {
   }
   if (has('clear', 'clean', 'reset', 'wipe')) { clearAll(); return 'All clear.'; }
   if (has('undo')) { const o = objs[objs.length - 1]; if (!o) return 'Nothing to undo.'; removeObj(o); return 'Undone.'; }
-  if (has('eraser', 'rubber')) { setTool('eraser'); return 'Eraser on. Pinch a shape to delete it.'; }
   if (has('delete', 'remove', 'destroy', 'erase', 'trash', 'hatao')) {
     if (!objs.length) return 'Nothing to delete.';
     const noun = P.nouns[0];
@@ -712,7 +729,7 @@ function command(t, direct) {
   if (has('spin', 'rotate', 'twirl', 'turn')) { const b = sel && (sel.body || sel.chassis); if (!b) return 'Make something that can spin.'; Body.setAngularVelocity(b, 0.45); return 'Spinning.'; }
   if (colorWord && sel && !P.rest.length) { sel.color = COLORS[colorWord]; return `Now it's ${colorWord}.`; }
   if (has('who are you', 'your name', 'what are you')) return "I'm Rovi, designed by Rohit for Rohit Verse.";
-  if (has('help', 'what can you do', 'commands')) { $('start').classList.remove('hide'); return 'Pick a shape at the top and pinch to place it. Or ask me for anything, like a rocket, a dog, or five stars.'; }
+  if (has('help', 'what can you do', 'commands')) { $('start').classList.remove('hide'); return 'Ask me to make anything, like a rocket, a dog, or five stars. Then pinch it to move it.'; }
   if (has('thank', 'thanks', 'shukriya', 'dhanyavad')) return 'Anytime, Rohit.';
   if (has('hello', 'hi', 'hey', 'namaste')) return "I'm here, Rohit. What shall we build?";
   // anything else you ask me to make or write becomes glowing words you can grab and throw
@@ -817,27 +834,13 @@ const objAt = (name) => () => { const o = [...objs].reverse().find((x) => x.name
 function demoScript() {
   const P = (fx, fy) => () => ({ x: vw * fx, y: TOP() + (FLOOR() - TOP()) * fy });
   const OFF = (fx) => () => ({ x: vw * fx, y: vh + 80 });
-  const K = [{ t: 0, p: OFF(0.5), pose: 'hidden' }, { t: 0.7, p: P(0.5, 0.6), pose: 'idle' }];
-  const pickTool = (t, at) => K.push({ t: at, p: btnAt(t), pose: 'idle' }, { t: at + 0.8, p: btnAt(t), pose: 'idle' });
-  const place = (at, p, q) => { K.push({ t: at, p, pose: 'idle' }, { t: at + 0.1, p, pose: 'pinch' }); if (q) K.push({ t: at + 0.9, p: q, pose: 'pinch', lin: true }, { t: at + 1.0, p: q, pose: 'idle' }); else K.push({ t: at + 0.35, p, pose: 'idle' }); };
-  // energy strings between both hands, then two beams stretched between them (left hand = K, right hand = K2)
-  pickTool('beam', 1.3);
-  K.push({ t: 2.6, p: P(0.4, 0.35), pose: 'idle' }, { t: 3.4, p: P(0.34, 0.58), pose: 'idle' }, { t: 4.2, p: P(0.46, 0.38), pose: 'idle' }, { t: 5.0, p: P(0.36, 0.52), pose: 'idle' }, { t: 5.8, p: P(0.42, 0.44), pose: 'idle' }, { t: 6.3, p: P(0.3, 0.5), pose: 'idle' });
-  const K2 = [{ t: 0, p: OFF(0.95), pose: 'hidden' }, { t: 2.0, p: OFF(0.95), pose: 'idle' }, { t: 2.6, p: P(0.74, 0.42), pose: 'idle' }, { t: 3.4, p: P(0.8, 0.28), pose: 'idle' }, { t: 4.2, p: P(0.7, 0.56), pose: 'idle' },
-    { t: 5.0, p: P(0.78, 0.4), pose: 'idle' }, { t: 5.8, p: P(0.74, 0.48), pose: 'idle' }, { t: 6.2, p: P(0.8, 0.45), pose: 'idle' }, { t: 6.8, p: OFF(0.95), pose: 'hidden' }, { t: 30, p: OFF(0.95), pose: 'hidden' }];
-  pickTool('circle', 6.6);
-  place(8.0, P(0.12, 0.6)); place(8.8, P(0.24, 0.3));
-  pickTool('star', 9.7);
-  place(11.1, P(0.36, 0.62)); place(11.9, P(0.44, 0.3));
-  pickTool('heart', 12.8);
-  place(14.2, P(0.5, 0.84), P(0.66, 0.84));
-  K.push({ t: 15.8, p: P(0.3, 0.86), pose: 'idle' }, { t: 22.4, p: P(0.3, 0.86), pose: 'idle' });
-  pickTool('eraser', 23.0);
-  K.push({ t: 24.5, p: objAt('rocket'), pose: 'idle', track: true }, { t: 24.6, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 24.85, p: objAt('rocket'), pose: 'idle', track: true });
-  K.push({ t: 25.5, p: objAt('text'), pose: 'idle', track: true }, { t: 25.6, p: objAt('text'), pose: 'pinch', track: true }, { t: 25.85, p: objAt('text'), pose: 'idle', track: true });
-  K.push({ t: 26.4, p: OFF(0.4), pose: 'hidden' }, { t: 30, p: OFF(0.4), pose: 'hidden' });
-  const C = [[16.0, 'Rovi, make a rocket'], [16.9, 'Make an orb'], [17.8, 'Make three apples'], [18.7, 'Write Rohit Verse'], [19.7, 'Make a car'], [20.6, 'Drive'], [21.4, 'Slow motion'], [22.3, 'Normal speed'], [26.6, 'Stop the car'], [27.4, 'Explode'], [29.2, 'Clear']];
-  return { K, K2, C, len: 30 };
+  const K = [{ t: 0, p: OFF(0.3), pose: 'hidden' }, { t: 0.6, p: OFF(0.3), pose: 'idle' }, { t: 1.3, p: P(0.35, 0.4), pose: 'idle' }, { t: 2.3, p: P(0.3, 0.6), pose: 'idle' }, { t: 3.3, p: P(0.42, 0.35), pose: 'idle' }, { t: 4.3, p: P(0.33, 0.55), pose: 'idle' }, { t: 5.2, p: P(0.38, 0.45), pose: 'idle' },
+    { t: 10.6, p: P(0.38, 0.45), pose: 'idle' }, { t: 11.2, p: objAt('rocket'), pose: 'idle', track: true }, { t: 11.4, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 12.2, p: P(0.78, 0.28), pose: 'pinch', lin: true }, { t: 12.3, p: P(0.78, 0.28), pose: 'idle' },
+    { t: 13.0, p: P(0.5, 0.6), pose: 'idle' }, { t: 13.8, p: OFF(0.5), pose: 'hidden' }, { t: 20.8, p: OFF(0.3), pose: 'idle' }, { t: 21.6, p: P(0.34, 0.45), pose: 'idle' }, { t: 22.6, p: P(0.4, 0.6), pose: 'idle' }, { t: 23.4, p: P(0.36, 0.4), pose: 'idle' }, { t: 23.9, p: OFF(0.3), pose: 'hidden' }, { t: 24, p: OFF(0.3), pose: 'hidden' }];
+  const K2 = [{ t: 0, p: OFF(0.7), pose: 'hidden' }, { t: 0.6, p: OFF(0.7), pose: 'idle' }, { t: 1.3, p: P(0.7, 0.45), pose: 'idle' }, { t: 2.3, p: P(0.76, 0.3), pose: 'idle' }, { t: 3.3, p: P(0.66, 0.58), pose: 'idle' }, { t: 4.3, p: P(0.75, 0.4), pose: 'idle' }, { t: 5.2, p: P(0.72, 0.5), pose: 'idle' }, { t: 5.9, p: OFF(0.75), pose: 'hidden' },
+    { t: 20.8, p: OFF(0.7), pose: 'idle' }, { t: 21.6, p: P(0.7, 0.42), pose: 'idle' }, { t: 22.6, p: P(0.74, 0.3), pose: 'idle' }, { t: 23.4, p: P(0.68, 0.55), pose: 'idle' }, { t: 23.9, p: OFF(0.7), pose: 'hidden' }, { t: 24, p: OFF(0.7), pose: 'hidden' }];
+  const C = [[5.6, 'Rovi, make a rocket'], [6.6, 'Make five stars'], [7.8, 'Make an orb'], [8.8, 'Write Rohit Verse'], [9.9, 'Make a car'], [13.1, 'Drive'], [14.3, 'Slow motion'], [15.7, 'Normal speed'], [17.0, 'Delete all stars'], [18.2, 'Float'], [19.3, 'Explode'], [20.6, 'Clear']];
+  return { K, K2, C, len: 24 };
 }
 // an open hand, palm to camera (right hand; mirrored for the left). units: palm lengths from the wrist
 const HAND_T = [[0, 0], [-0.25, -0.15], [-0.45, -0.3], [-0.6, -0.45], [-0.72, -0.6], [-0.22, -0.75], [-0.26, -1.05], [-0.28, -1.25], [-0.3, -1.42], [0, -0.8], [0, -1.12], [0, -1.33], [0, -1.52], [0.2, -0.75], [0.23, -1.03], [0.25, -1.22], [0.27, -1.38], [0.38, -0.65], [0.45, -0.86], [0.5, -1.0], [0.54, -1.13]];
@@ -1008,14 +1011,28 @@ function drawPointers(list) { // highlights + previews, in world space
     else if (isSpawnTool(tool)) ghost(tool, h.curW);
   }
 }
-// Beam tool: energy strings between your fingertips (both hands = strings across, one hand = thumb to finger),
-// and a particle orb floating in each open palm
+// The hand effect: energy strings between your fingertips (both hands = strings across that overshoot the hands
+// and cross, one hand = thumb to finger), glowing fingertips, lightning crackle, and a particle cube in each open palm.
+// Drawn on its own canvas that fades a little each frame, so fast moves leave light trails.
+const TIPS = [4, 8, 12, 16, 20];
 function drawHandFX(list, now) {
-  if (tool !== 'beam') return;
-  const real = list.filter((h) => h.visible !== false && h.pts && !h.onBar), W = toWorld;
-  if (real.length >= 2) { const [A, B] = real; for (const i of [4, 8, 12, 16, 20]) drawString(W(A.pts[i]), W(B.pts[i]), '#bdf3ff', now, 0.8, 0.12); }
-  else if (real.length === 1 && !real[0].pinch) drawString(W(real[0].pts[4]), W(real[0].pts[8]), '#bdf3ff', now, 0.7, 0.08);
-  for (const h of real) if (!h.pinch && h.ratio > 0.55) { const c = W(h.palm); drawCloud(c.x, c.y, h.size * 0.3, 0, now, 0.85); }
+  const g = fctx;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, 0, vw, vh); g.globalCompositeOperation = 'source-over';
+  const real = list.filter((h) => h.visible !== false && h.pts && !h.onBar);
+  if (real.length >= 2) {
+    const [A, B] = real;
+    for (const [i, j] of [[4, 4], [8, 8], [12, 12], [16, 16], [20, 20], [8, 20], [20, 8]]) { const [a, b] = stretch(A.pts[i], B.pts[j], 0.16); drawString(a, b, '#bdf3ff', now, 0.85, 0.4, g, toWorld); }
+    if (Math.random() < 0.2) { const a = A.pts[TIPS[(Math.random() * 5) | 0]], b = B.pts[TIPS[(Math.random() * 5) | 0]]; bolt(a, b, g); const q = toWorld(b); spark(q.x, q.y, 4, 1.2); }
+  } else if (real.length === 1 && !real[0].pinch) {
+    const h = real[0], [a, b] = stretch(h.pts[4], h.pts[8], 0.35); drawString(a, b, '#bdf3ff', now, 0.75, 0.25, g, toWorld);
+  }
+  for (const h of real) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const i of TIPS) { const p = h.pts[i]; g.beginPath(); g.arc(p.x, p.y, 9, 0, Math.PI * 2); g.fillStyle = 'rgba(150,230,255,.22)'; g.fill(); g.beginPath(); g.arc(p.x, p.y, 3, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); }
+    g.restore();
+    if (!h.pinch && h.ratio > 0.55) { const roll = Math.atan2(h.pts[9].y - h.pts[0].y, h.pts[9].x - h.pts[0].x) + Math.PI / 2; drawCloud(h.palm.x, h.palm.y, h.size * 0.36, roll, now, 0.95, g); }
+  }
 }
 function drawOrb(now) {
   const x = vw / 2, y = Math.max(30, parseFloat($('talk').style.top || 110) - 16);
@@ -1027,13 +1044,13 @@ function drawHands(list) {
   for (const h of list) {
     if (h.visible === false || !h.cur || h.isMouse) continue;
     if (h.pts) {
-      ctx.strokeStyle = 'rgba(88,230,255,.3)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.strokeStyle = 'rgba(88,230,255,.12)'; ctx.lineWidth = 1; ctx.beginPath();
       for (const [a, b] of BONES) { ctx.moveTo(h.pts[a].x, h.pts[a].y); ctx.lineTo(h.pts[b].x, h.pts[b].y); } ctx.stroke();
     }
     // fingertip: this is what picks things on the bar at the top
-    ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, h.onBar ? 7 : 4, 0, Math.PI * 2); ctx.fillStyle = h.onBar ? '#fff' : 'rgba(185,246,255,.9)'; ctx.fill();
+    if (h.onBar) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 7, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
     if (h.dBtn && h.dT > 0) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, h.dT / DWELL)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-    if (!h.onBar && tool !== 'beam') { // pinch ring: shrinks as your fingers close
+    if (!h.onBar && (h.hover || h.grab || h.pinch)) { // pinch ring, only near something you can grab
       const k = clamp((h.ratio - 0.3) / 0.5, 0, 1), col = tool === 'eraser' ? '#ff8fa3' : 'rgba(88,230,255,.95)';
       ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 9 + k * 18, 0, Math.PI * 2); ctx.strokeStyle = h.pinch ? '#fff' : col; ctx.lineWidth = 2; ctx.stroke();
       if (h.pinch) { ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
@@ -1046,7 +1063,6 @@ function render(list, dt, now) {
   ctx.save(); ctx.translate(vw / 2, vh / 2); ctx.scale(view.z, view.z); ctx.translate(-vw / 2, -vh / 2);
   ctx.beginPath(); ctx.moveTo(-vw, FLOOR()); ctx.lineTo(vw * 2, FLOOR()); glow('rgba(88,230,255,.55)', 1.5);
   for (const o of objs) drawObj(o, now);
-  drawHandFX(list, now);
   for (const d of drafts) { const [a, b] = draftEnds(d); drawString(a, b, '#ffffff', now, 1.2, 0.7); }
   drawPointers(list);
   particles = particles.filter((p) => (p.t += dt) < p.life);
@@ -1055,17 +1071,17 @@ function render(list, dt, now) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.g) { p.vy += p.g * dt; p.vx *= 0.99; p.vy *= 0.99; } else { p.vx *= 0.96; p.vy *= 0.96; }
     ctx.globalAlpha = 1 - p.t / p.life;
-    if (p.streak) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke(); }
+    if (p.streak) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke(); }
     else { ctx.fillStyle = p.color; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
   }
   ctx.restore();
   ctx.globalAlpha = 1; ctx.restore();
-  drawHands(list); drawOrb(now);
+  drawHands(list); drawOrb(now); drawHandFX(list, now);
 }
 
 // ================= main loop =================
 let running = false;
-function demoReset() { clearAll(); setGravity(0); if (page) { page = 0; buildBar(); } tool = 'circle'; syncBar(); }
+function demoReset() { clearAll(); setGravity(0); tool = 'move'; }
 function loop() {
   if (running) return; running = true;
   let last = performance.now(), fps = 60, n = 0;
@@ -1098,9 +1114,9 @@ function loop() {
       let msg = '';
       if (performance.now() < hintUntil) msg = hintMsg;
       else if (demo) msg = '';
-      else if (!landmarker) msg = objs.length ? '' : 'Click a shape at the top · click to place it · drag to move';
-      else if (!anyHand) msg = 'Show your hand to the camera';
-      else if (!objs.length) msg = 'Hold your finger on a shape at the top · pinch to place it · or say “Rovi, make a rocket”';
+      else if (!landmarker) msg = objs.length ? '' : 'Type what to make · e.g. a rocket · then drag it';
+      else if (!anyHand) msg = 'Show your hands to the camera';
+      else if (!objs.length) msg = 'Say “Rovi, make a rocket” · or type it below';
       hint.textContent = msg; hint.style.opacity = msg ? 1 : 0;
     }
   };
@@ -1124,8 +1140,8 @@ async function loadModel(force) {
 const go = $('go'), err = $('err');
 function opened(greet) {
   $('start').classList.add('hide');
-  for (const id of ['bar', 'status', 'tools', 'cmd', 'sig']) $(id).hidden = false;
-  buildBar();
+  for (const id of ['status', 'tools', 'cmd', 'sig']) $(id).hidden = false;
+  tool = 'move'; relayout();
   $('demo').hidden = true; $('nocam').hidden = true; go.disabled = false; go.textContent = 'Close'; go.onclick = () => $('start').classList.add('hide');
   const wel = $('welcome'); requestAnimationFrame(() => wel.classList.add('show')); setTimeout(() => wel.classList.remove('show'), 2600);
   setTimeout(() => say(greet), 900);
@@ -1139,15 +1155,16 @@ go.onclick = async () => {
     await openCamera(); go.textContent = 'Loading hand model…';
     landmarker = await loadModel(); detectLoop();
     startListening();
-    opened("Welcome to Rohit Verse. I'm Rovi. Pick a shape at the top and pinch to place it, or ask me for anything.");
+    opened("Welcome to Rohit Verse. I'm Rovi. Show me your hands, or ask me to make anything.");
   } catch (e) {
     console.error(e); go.disabled = false; go.textContent = 'Try again';
     err.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site, then try again.' : e.name === 'NotFoundError' ? 'No camera found on this device. Try “Watch demo”.' : 'Could not start: ' + (e.message || e);
   }
 };
 $('demo').onclick = () => { const S = demoScript(); demo = { T: 0, loop: -1, fired: 0, S, hands: [new DemoHand(S.K, S.len, -1), new DemoHand(S.K2, S.len, 1)] }; video.hidden = true; $('flip').hidden = true; opened("Welcome to Rohit Verse. I'm Rovi. Watch what we can make."); };
-$('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Click a shape at the top, click to place it, or ask me for anything."); };
+$('nocam').onclick = () => { video.hidden = true; $('flip').hidden = true; $('nocam').hidden = true; startListening(); opened("Welcome to Rohit Verse. I'm Rovi. Type what you want me to make."); };
 $('help').onclick = () => $('start').classList.toggle('hide');
+$('clr').onclick = () => { clearAll(); say('All clear.'); };
 $('flip').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openCamera(); hands = []; } catch { facing = 'user'; } };
 if (new URLSearchParams(location.search).has('demo')) $('demo').click();
 </script>
