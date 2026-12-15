@@ -135,6 +135,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
       <div class="box"><h3>Your hands</h3><ul>
         <li><b>Show both hands</b>: glowing strings with sparks join your fingertips and follow them. One hand: a string between thumb and finger.</li>
         <li>A cube of particles floats in each <b>open palm</b>.</li>
+        <li><b>Pinch both hands together</b> to drop the strings. They stay where they were, and you can grab them later.</li>
         <li><b>Pinch</b> anything Rovi made to grab it. Move it, or let go mid-swing to throw it.</li>
         <li>While holding, pinch with your other hand and pull apart to resize.</li>
       </ul></div>
@@ -346,6 +347,25 @@ function spawnCar(x, y, color = nextColor()) {
 }
 // ----- energy beams & particle orbs -----
 let drafts = []; // beams being stretched right now: { from, fromHand, toHand }
+// the strings between your hands, as they were the last time both hands were open (screen coords)
+let openStrings = null, lastDrop = 0;
+const MAIN_PAIRS = [[4, 4], [8, 8], [12, 12], [16, 16], [20, 20]];
+function liveStrings() {
+  const real = allHands().filter((h) => h.visible !== false && h.pts);
+  if (real.length >= 2) return MAIN_PAIRS.map(([i, j]) => stretch(real[0].pts[i], real[1].pts[j], 0.16));
+  if (real.length === 1 && !real[0].pinch) return [stretch(real[0].pts[4], real[0].pts[8], 0.35)];
+  return null;
+}
+function dropStrings(segs) { // turn strings into real beams that stay where they are
+  let n = 0;
+  for (const [a, b] of segs || []) {
+    if (d2(a, b) < 40) continue;
+    const A = toWorld(a), B = toWorld(b); spawnBeam(A, B, '#bdf3ff'); n++;
+    for (let k = 0; k <= 4; k++) spark(A.x + (B.x - A.x) * k / 4, A.y + (B.y - A.y) * k / 4, 3, 1.1);
+  }
+  if (n) lastDrop = performance.now();
+  return n;
+}
 const BEAM_GROUP = Body.nextGroup(true); // beams pass through each other, so you can cross them
 function spawnBeam(a, b, color = '#bdf3ff') {
   let len = d2(a, b);
@@ -681,6 +701,11 @@ function command(t, direct) {
     view.zt = clamp(view.zt * 1.3, 0.4, 3); return 'Zooming in.';
   }
   if (has('clear', 'clean', 'reset', 'wipe')) { clearAll(); return 'All clear.'; }
+  if (has('drop', 'leave', 'release') && !P.nouns.length) {
+    const segs = liveStrings() || (openStrings && performance.now() - openStrings.t < 3000 ? openStrings.segs : null);
+    if (!segs) return 'Show me your hands first.';
+    const n = dropStrings(segs); return n ? 'Dropped.' : 'Show me your hands first.';
+  }
   if (has('undo')) { const o = objs[objs.length - 1]; if (!o) return 'Nothing to undo.'; removeObj(o); return 'Undone.'; }
   if (has('delete', 'remove', 'destroy', 'erase', 'trash', 'hatao')) {
     if (!objs.length) return 'Nothing to delete.';
@@ -769,7 +794,7 @@ class Hand {
     const palmLen = dist3(w[0], w[9]) || 1;
     this.ratio = dist3(w[4], w[8]) / palmLen;
     const wantP = this.pinch ? this.ratio < 0.42 : this.ratio < 0.26;
-    if (wantP !== this.pinch) { if (++this.pc >= (wantP ? 3 : 2)) { this.pinch = wantP; this.pc = 0; if (wantP) this.justPinched = true; } } else this.pc = 0;
+    if (wantP !== this.pinch) { if (++this.pc >= (wantP ? 3 : 2)) { this.pinch = wantP; this.pc = 0; if (wantP) { this.justPinched = true; this.pinchAt = now; } } } else this.pc = 0;
     this.tip = this.pts[8];
     this.cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
     let cx = 0, cy = 0; for (const i of PALM) { cx += this.pts[i].x / 5; cy += this.pts[i].y / 5; }
@@ -834,10 +859,10 @@ const objAt = (name) => () => { const o = [...objs].reverse().find((x) => x.name
 function demoScript() {
   const P = (fx, fy) => () => ({ x: vw * fx, y: TOP() + (FLOOR() - TOP()) * fy });
   const OFF = (fx) => () => ({ x: vw * fx, y: vh + 80 });
-  const K = [{ t: 0, p: OFF(0.3), pose: 'hidden' }, { t: 0.6, p: OFF(0.3), pose: 'idle' }, { t: 1.3, p: P(0.35, 0.4), pose: 'idle' }, { t: 2.3, p: P(0.3, 0.6), pose: 'idle' }, { t: 3.3, p: P(0.42, 0.35), pose: 'idle' }, { t: 4.3, p: P(0.33, 0.55), pose: 'idle' }, { t: 5.2, p: P(0.38, 0.45), pose: 'idle' },
+  const K = [{ t: 0, p: OFF(0.3), pose: 'hidden' }, { t: 0.6, p: OFF(0.3), pose: 'idle' }, { t: 1.3, p: P(0.35, 0.4), pose: 'idle' }, { t: 2.3, p: P(0.3, 0.6), pose: 'idle' }, { t: 3.3, p: P(0.42, 0.35), pose: 'idle' }, { t: 3.9, p: P(0.34, 0.52), pose: 'idle' }, { t: 4.0, p: P(0.34, 0.52), pose: 'pinch' }, { t: 4.4, p: P(0.34, 0.52), pose: 'idle' }, { t: 5.2, p: P(0.38, 0.45), pose: 'idle' },
     { t: 10.6, p: P(0.38, 0.45), pose: 'idle' }, { t: 11.2, p: objAt('rocket'), pose: 'idle', track: true }, { t: 11.4, p: objAt('rocket'), pose: 'pinch', track: true }, { t: 12.2, p: P(0.78, 0.28), pose: 'pinch', lin: true }, { t: 12.3, p: P(0.78, 0.28), pose: 'idle' },
     { t: 13.0, p: P(0.5, 0.6), pose: 'idle' }, { t: 13.8, p: OFF(0.5), pose: 'hidden' }, { t: 20.8, p: OFF(0.3), pose: 'idle' }, { t: 21.6, p: P(0.34, 0.45), pose: 'idle' }, { t: 22.6, p: P(0.4, 0.6), pose: 'idle' }, { t: 23.4, p: P(0.36, 0.4), pose: 'idle' }, { t: 23.9, p: OFF(0.3), pose: 'hidden' }, { t: 24, p: OFF(0.3), pose: 'hidden' }];
-  const K2 = [{ t: 0, p: OFF(0.7), pose: 'hidden' }, { t: 0.6, p: OFF(0.7), pose: 'idle' }, { t: 1.3, p: P(0.7, 0.45), pose: 'idle' }, { t: 2.3, p: P(0.76, 0.3), pose: 'idle' }, { t: 3.3, p: P(0.66, 0.58), pose: 'idle' }, { t: 4.3, p: P(0.75, 0.4), pose: 'idle' }, { t: 5.2, p: P(0.72, 0.5), pose: 'idle' }, { t: 5.9, p: OFF(0.75), pose: 'hidden' },
+  const K2 = [{ t: 0, p: OFF(0.7), pose: 'hidden' }, { t: 0.6, p: OFF(0.7), pose: 'idle' }, { t: 1.3, p: P(0.7, 0.45), pose: 'idle' }, { t: 2.3, p: P(0.76, 0.3), pose: 'idle' }, { t: 3.3, p: P(0.66, 0.58), pose: 'idle' }, { t: 3.9, p: P(0.72, 0.4), pose: 'idle' }, { t: 4.05, p: P(0.72, 0.4), pose: 'pinch' }, { t: 4.4, p: P(0.72, 0.4), pose: 'idle' }, { t: 5.2, p: P(0.72, 0.5), pose: 'idle' }, { t: 5.9, p: OFF(0.75), pose: 'hidden' },
     { t: 20.8, p: OFF(0.7), pose: 'idle' }, { t: 21.6, p: P(0.7, 0.42), pose: 'idle' }, { t: 22.6, p: P(0.74, 0.3), pose: 'idle' }, { t: 23.4, p: P(0.68, 0.55), pose: 'idle' }, { t: 23.9, p: OFF(0.7), pose: 'hidden' }, { t: 24, p: OFF(0.7), pose: 'hidden' }];
   const C = [[5.6, 'Rovi, make a rocket'], [6.6, 'Make five stars'], [7.8, 'Make an orb'], [8.8, 'Write Rohit Verse'], [9.9, 'Make a car'], [13.1, 'Drive'], [14.3, 'Slow motion'], [15.7, 'Normal speed'], [17.0, 'Delete all stars'], [18.2, 'Float'], [19.3, 'Explode'], [20.6, 'Clear']];
   return { K, K2, C, len: 24 };
@@ -855,7 +880,7 @@ class DemoHand {
     const p = { x: this.A.x + (this.B.x - this.A.x) * u, y: this.A.y + (this.B.y - this.A.y) * u };
     this.cur = this.tip = p;
     const pose = a.pose; this.visible = pose !== 'hidden';
-    const pin = pose === 'pinch'; if (pin && !this.pinch) this.justPinched = true; this.pinch = pin;
+    const pin = pose === 'pinch'; if (pin && !this.pinch) { this.justPinched = true; this.pinchAt = performance.now(); } this.pinch = pin;
     this.ratio = pin ? 0.15 : 0.8;
     // a drawn hand around the pinch point, so the demo shows strings between fingertips
     const tm = HAND_T.map(([x, y]) => ({ x, y }));
@@ -891,7 +916,12 @@ function interact(list, dt) {
     h.onBar = onBar;
     if (!h.isMouse) dwell(h, onBar && !h.grab && !h.pinch ? barButtonAt(h.tip) || barButtonAt(h.cur) : null, dt);
     if (tool === 'beam' && !h.isMouse) { if (h.grab) releaseGrab(h, true); h.hover = null; h.justPinched = false; continue; }
-    if (h.justPinched && !onBar) {
+    let dropped = false;
+    if (h.justPinched && !onBar && h.pts) {
+      const t = performance.now(), other = list.find((o) => o !== h && o.pts && o.visible !== false && o.pinch && !o.grab && t - (o.pinchAt || 0) < 800);
+      if (other && t - lastDrop > 900 && openStrings && t - openStrings.t < 1500) { const n = dropStrings(openStrings.segs); if (n) { note(n === 1 ? 'Dropped.' : `Dropped ${n} strings.`); dropped = true; } }
+    }
+    if (h.justPinched && !onBar && !dropped) {
       const holder = list.find((o) => o !== h && o.grab && o.visible !== false);
       const open = tool === 'beam' && drafts.find((d) => !d.fromHand && d.toHand !== h);
       if (open) { open.fromHand = open.toHand; open.toHand = h; } // second hand joins: the beam now stretches between both hands
@@ -1023,6 +1053,7 @@ function drawHandFX(list, now) {
   if (real.length >= 2) {
     const [A, B] = real;
     for (const [i, j] of [[4, 4], [8, 8], [12, 12], [16, 16], [20, 20], [8, 20], [20, 8]]) { const [a, b] = stretch(A.pts[i], B.pts[j], 0.16); drawString(a, b, '#bdf3ff', now, 0.85, 0.4, g, toWorld); }
+    if (A.ratio > 0.45 && B.ratio > 0.45 && !A.pinch && !B.pinch) openStrings = { t: performance.now(), segs: MAIN_PAIRS.map(([i, j]) => stretch(A.pts[i], B.pts[j], 0.16)) };
     if (Math.random() < 0.2) { const a = A.pts[TIPS[(Math.random() * 5) | 0]], b = B.pts[TIPS[(Math.random() * 5) | 0]]; bolt(a, b, g); const q = toWorld(b); spark(q.x, q.y, 4, 1.2); }
   } else if (real.length === 1 && !real[0].pinch) {
     const h = real[0], [a, b] = stretch(h.pts[4], h.pts[8], 0.35); drawString(a, b, '#bdf3ff', now, 0.75, 0.25, g, toWorld);
@@ -1116,7 +1147,7 @@ function loop() {
       else if (demo) msg = '';
       else if (!landmarker) msg = objs.length ? '' : 'Type what to make · e.g. a rocket · then drag it';
       else if (!anyHand) msg = 'Show your hands to the camera';
-      else if (!objs.length) msg = 'Say “Rovi, make a rocket” · or type it below';
+      else if (!objs.length) msg = anyHand && list.filter((h) => h.pts && h.visible !== false).length >= 2 ? 'Pinch both hands together to drop the strings' : 'Show both hands · or say “Rovi, make a rocket”';
       hint.textContent = msg; hint.style.opacity = msg ? 1 : 0;
     }
   };
