@@ -133,7 +133,7 @@ h1{margin:0;font:700 clamp(52px,12vw,96px)/.9 Rajdhani,"Space Grotesk",sans-seri
         <li>Hold your <b>finger on a shape</b> at the top for a moment to pick it. <b>More</b> shows rockets, houses, trees, pets and more.</li>
         <li><b>Pinch</b> anywhere to place it. Keep pinching to make more.</li>
         <li>Pinch something that's already there to <b>move or throw</b> it. Pinch with your other hand and pull apart to resize.</li>
-        <li>Pick <b>Beam</b> and show both hands: energy strings spark between your fingers. Pinch and pull to stretch a beam, or pinch with both hands to stretch one between them.</li>
+        <li>Pick <b>Beam</b> and show both hands: energy strings spark between your fingertips and follow your hands. It's only an effect, so nothing gets left on screen.</li>
         <li>Pick <b>Eraser</b> and pinch a shape to delete it, or drop anything on the Eraser button.</li>
       </ul></div>
       <div class="box"><h3>Talk to Rovi</h3><ul>
@@ -491,7 +491,7 @@ function pressTool(t) {
 }
 function setTool(t) {
   tool = t; syncBar();
-  flashHint(t === 'eraser' ? 'Eraser · pinch a shape to delete it' : t === 'move' ? 'Move · pinch anything to grab and throw it' : t === 'beam' ? 'Beam · show both hands · pinch and pull to stretch a beam' : `${toolLabel(t)} · pinch to place it`);
+  flashHint(t === 'eraser' ? 'Eraser · pinch a shape to delete it' : t === 'move' ? 'Move · pinch anything to grab and throw it' : t === 'beam' ? 'Beam · show both hands · strings follow your fingers' : `${toolLabel(t)} · pinch to place it`);
 }
 function setGravity(g) { engine.gravity.y = g; syncBar(); }
 function syncBar() {
@@ -751,8 +751,8 @@ class Hand {
     this.pts = lm.map((l, i) => { const p = camToScreen(l); return { x: this.f[i * 2].f(p.x, dt), y: this.f[i * 2 + 1].f(p.y, dt) }; });
     const palmLen = dist3(w[0], w[9]) || 1;
     this.ratio = dist3(w[4], w[8]) / palmLen;
-    const wantP = this.pinch ? this.ratio < 0.42 : this.ratio < 0.3;
-    if (wantP !== this.pinch) { if (++this.pc >= 2) { this.pinch = wantP; this.pc = 0; if (wantP) this.justPinched = true; } } else this.pc = 0;
+    const wantP = this.pinch ? this.ratio < 0.42 : this.ratio < 0.26;
+    if (wantP !== this.pinch) { if (++this.pc >= (wantP ? 3 : 2)) { this.pinch = wantP; this.pc = 0; if (wantP) this.justPinched = true; } } else this.pc = 0;
     this.tip = this.pts[8];
     this.cur = { x: (this.pts[4].x + this.pts[8].x) / 2, y: (this.pts[4].y + this.pts[8].y) / 2 };
     let cx = 0, cy = 0; for (const i of PALM) { cx += this.pts[i].x / 5; cy += this.pts[i].y / 5; }
@@ -822,10 +822,9 @@ function demoScript() {
   const place = (at, p, q) => { K.push({ t: at, p, pose: 'idle' }, { t: at + 0.1, p, pose: 'pinch' }); if (q) K.push({ t: at + 0.9, p: q, pose: 'pinch', lin: true }, { t: at + 1.0, p: q, pose: 'idle' }); else K.push({ t: at + 0.35, p, pose: 'idle' }); };
   // energy strings between both hands, then two beams stretched between them (left hand = K, right hand = K2)
   pickTool('beam', 1.3);
-  K.push({ t: 2.6, p: P(0.56, 0.3), pose: 'idle' }, { t: 3.5, p: P(0.56, 0.22), pose: 'idle' }, { t: 3.6, p: P(0.56, 0.22), pose: 'pinch' }, { t: 4.3, p: P(0.54, 0.16), pose: 'pinch', lin: true }, { t: 4.4, p: P(0.54, 0.16), pose: 'idle' });
-  K.push({ t: 4.9, p: P(0.56, 0.58), pose: 'idle' }, { t: 5.0, p: P(0.56, 0.58), pose: 'pinch' }, { t: 5.8, p: P(0.54, 0.64), pose: 'pinch', lin: true }, { t: 5.9, p: P(0.54, 0.64), pose: 'idle' }, { t: 6.3, p: P(0.3, 0.5), pose: 'idle' });
-  const K2 = [{ t: 0, p: OFF(0.95), pose: 'hidden' }, { t: 2.0, p: OFF(0.95), pose: 'idle' }, { t: 2.6, p: P(0.9, 0.34), pose: 'idle' }, { t: 3.5, p: P(0.9, 0.5), pose: 'idle' }, { t: 3.7, p: P(0.9, 0.5), pose: 'pinch' }, { t: 4.3, p: P(0.94, 0.58), pose: 'pinch', lin: true }, { t: 4.4, p: P(0.94, 0.58), pose: 'idle' },
-    { t: 4.9, p: P(0.9, 0.2), pose: 'idle' }, { t: 5.1, p: P(0.9, 0.2), pose: 'pinch' }, { t: 5.8, p: P(0.94, 0.14), pose: 'pinch', lin: true }, { t: 5.9, p: P(0.94, 0.14), pose: 'idle' }, { t: 6.2, p: P(0.93, 0.3), pose: 'idle' }, { t: 6.8, p: OFF(0.95), pose: 'hidden' }, { t: 30, p: OFF(0.95), pose: 'hidden' }];
+  K.push({ t: 2.6, p: P(0.4, 0.35), pose: 'idle' }, { t: 3.4, p: P(0.34, 0.58), pose: 'idle' }, { t: 4.2, p: P(0.46, 0.38), pose: 'idle' }, { t: 5.0, p: P(0.36, 0.52), pose: 'idle' }, { t: 5.8, p: P(0.42, 0.44), pose: 'idle' }, { t: 6.3, p: P(0.3, 0.5), pose: 'idle' });
+  const K2 = [{ t: 0, p: OFF(0.95), pose: 'hidden' }, { t: 2.0, p: OFF(0.95), pose: 'idle' }, { t: 2.6, p: P(0.74, 0.42), pose: 'idle' }, { t: 3.4, p: P(0.8, 0.28), pose: 'idle' }, { t: 4.2, p: P(0.7, 0.56), pose: 'idle' },
+    { t: 5.0, p: P(0.78, 0.4), pose: 'idle' }, { t: 5.8, p: P(0.74, 0.48), pose: 'idle' }, { t: 6.2, p: P(0.8, 0.45), pose: 'idle' }, { t: 6.8, p: OFF(0.95), pose: 'hidden' }, { t: 30, p: OFF(0.95), pose: 'hidden' }];
   pickTool('circle', 6.6);
   place(8.0, P(0.12, 0.6)); place(8.8, P(0.24, 0.3));
   pickTool('star', 9.7);
@@ -888,6 +887,7 @@ function interact(list, dt) {
     const onBar = !h.isMouse && (inBar(h.tip) || inBar(h.cur));
     h.onBar = onBar;
     if (!h.isMouse) dwell(h, onBar && !h.grab && !h.pinch ? barButtonAt(h.tip) || barButtonAt(h.cur) : null, dt);
+    if (tool === 'beam' && !h.isMouse) { if (h.grab) releaseGrab(h, true); h.hover = null; h.justPinched = false; continue; }
     if (h.justPinched && !onBar) {
       const holder = list.find((o) => o !== h && o.grab && o.visible !== false);
       const open = tool === 'beam' && drafts.find((d) => !d.fromHand && d.toHand !== h);
@@ -1001,8 +1001,9 @@ function ghost(t, p) { // preview of what a pinch will make, right under your fi
 }
 function drawPointers(list) { // highlights + previews, in world space
   const ptrs = list.filter((h) => h.visible !== false && !h.onBar && !h.grab && h.curW && !(h.isMouse && h.pinch) && !drafts.some((d) => d.fromHand === h || d.toHand === h));
-  if (mouseHover.on && !mouse.visible && !demo) { const w = toWorld(mouseHover); ptrs.push({ curW: w, hover: pick(w) }); }
+  if (mouseHover.on && !mouse.visible && !demo) { const w = toWorld(mouseHover); ptrs.push({ curW: w, hover: pick(w), isMouse: true }); }
   for (const h of ptrs) {
+    if (tool === 'beam' && !h.isMouse) continue;
     if (h.hover) { pathObj(h.hover.o); ctx.save(); glow(tool === 'eraser' ? '#ff5f7e' : '#ffffff', tool === 'eraser' ? 3 : 1.5); ctx.restore(); }
     else if (isSpawnTool(tool)) ghost(tool, h.curW);
   }
@@ -1032,7 +1033,7 @@ function drawHands(list) {
     // fingertip: this is what picks things on the bar at the top
     ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, h.onBar ? 7 : 4, 0, Math.PI * 2); ctx.fillStyle = h.onBar ? '#fff' : 'rgba(185,246,255,.9)'; ctx.fill();
     if (h.dBtn && h.dT > 0) { ctx.beginPath(); ctx.arc(h.tip.x, h.tip.y, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, h.dT / DWELL)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-    if (!h.onBar) { // pinch ring: shrinks as your fingers close
+    if (!h.onBar && tool !== 'beam') { // pinch ring: shrinks as your fingers close
       const k = clamp((h.ratio - 0.3) / 0.5, 0, 1), col = tool === 'eraser' ? '#ff8fa3' : 'rgba(88,230,255,.95)';
       ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 9 + k * 18, 0, Math.PI * 2); ctx.strokeStyle = h.pinch ? '#fff' : col; ctx.lineWidth = 2; ctx.stroke();
       if (h.pinch) { ctx.beginPath(); ctx.arc(h.cur.x, h.cur.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
